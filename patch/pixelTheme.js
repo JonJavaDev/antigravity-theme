@@ -246,6 +246,25 @@ function isGlassTheme() {
     }
 }
 
+function wantsGlassLens() {
+    try {
+        return !/--glass-lens-follow\s*:\s*off\b/.test(readThemeDeclarations());
+    }
+    catch (e) {
+        return false;
+    }
+}
+
+function appHasCustomWindowControls(win) {
+    try {
+        const utilsMod = require("./utils");
+        return Boolean(utilsMod && typeof utilsMod.hasCustomWindowControls === "function" && utilsMod.hasCustomWindowControls(win));
+    }
+    catch (e) {
+        return false;
+    }
+}
+
 function chromeColors(isLight) {
     const key = isLight ? "light" : "dark";
     const fallback = CHROME_FALLBACK[key];
@@ -2377,7 +2396,7 @@ const GLASS_PANEL_JS = `(() => {
   const pill = document.createElement('button');
   pill.type = 'button';
   pill.id = 'px-glass-panel-pill';
-  pill.innerHTML = '🔮 调参面板';
+  pill.innerHTML = '✦ Glass';
   pill.style.cssText = 'display:flex;align-items:center;gap:6px;padding:6px 14px;border-radius:9999px;border:1px solid rgba(255,255,255,0.32);background:rgba(18,22,46,0.78);backdrop-filter:blur(16px) saturate(180%);-webkit-backdrop-filter:blur(16px) saturate(180%);color:#fff;font-size:12px;font-weight:500;cursor:pointer;pointer-events:auto;box-shadow:0 6px 20px rgba(0,0,0,0.32),inset 0 1px 0 rgba(255,255,255,0.6);transition:all 150ms ease;';
   pill.onmouseenter = () => { pill.style.transform = 'scale(1.05)'; pill.style.background = 'rgba(30,36,70,0.88)'; };
   pill.onmouseleave = () => { pill.style.transform = 'none'; pill.style.background = 'rgba(18,22,46,0.78)'; };
@@ -2390,7 +2409,7 @@ const GLASS_PANEL_JS = `(() => {
   // Header
   const header = document.createElement('div');
   header.style.cssText = 'display:flex;align-items:center;justify-content:space-between;cursor:grab;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.12);';
-  header.innerHTML = '<span style="font-weight:600;font-size:13px;letter-spacing:0.3px;display:flex;align-items:center;gap:6px;">🔮 液态玻璃调参</span>';
+  header.innerHTML = '<span style="font-weight:600;font-size:13px;letter-spacing:0.3px;display:flex;align-items:center;gap:6px;">✦ Liquid Glass Tuning</span>';
 
   const headerBtns = document.createElement('div');
   headerBtns.style.cssText = 'display:flex;gap:6px;';
@@ -2471,58 +2490,58 @@ const GLASS_PANEL_JS = `(() => {
   presetRow.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;';
   const presets = [
     {
-      name: '默认深空',
+      name: 'iOS Dark',
       quality: 'balanced',
       vibrance: 'balanced',
-      lens: 'sm',
-      lensStrong: 'xs',
-      lensCard: 'xs',
+      lens: 'none',
+      lensStrong: 'none',
+      lensCard: 'none',
       chroma: false,
-      follow: true,
+      follow: false,
       vars: {
-        '--glass-blur': '5px', '--glass-sat': '125%', '--glass-bright': '1.02',
-        '--glass-alpha': '0.06', '--glass-alpha-card': '0.06', '--glass-alpha-hi': '0.14',
-        '--glass-rim-top': '0.70', '--glass-rim-side': '0.28', '--glass-rim-bot': '0.10',
-        '--glass-sheen': '0.08', '--glass-radius': '18px', '--glass-wall-vivid': '0.74',
+        '--glass-blur': '24px', '--glass-sat': '180%', '--glass-bright': '1.05',
+        '--glass-alpha': '0.56', '--glass-alpha-card': '0.36', '--glass-alpha-hi': '0.90', '--glass-slab': '0.54',
+        '--glass-rim-top': '0.72', '--glass-rim-side': '0.24', '--glass-rim-bot': '0.08',
+        '--glass-sheen': '0.10', '--glass-radius': '20px', '--glass-wall-vivid': '0.86',
         '--glass-wall-speed': '48s', '--glass-grain': '0.030'
       }
     },
     {
-      name: 'iOS明亮',
-      quality: 'balanced',
+      name: 'iOS Crystal',
+      quality: 'ultra',
       vibrance: 'vivid',
-      lens: 'sm',
-      lensStrong: 'xs',
-      lensCard: 'sm',
+      lens: 'none',
+      lensStrong: 'none',
+      lensCard: 'none',
       chroma: false,
-      follow: true,
+      follow: false,
       vars: {
-        '--glass-blur': '8px', '--glass-sat': '160%', '--glass-bright': '1.04',
-        '--glass-alpha': '0.12', '--glass-alpha-card': '0.12', '--glass-alpha-hi': '0.20',
-        '--glass-rim-top': '0.85', '--glass-rim-side': '0.35', '--glass-rim-bot': '0.12',
-        '--glass-sheen': '0.14', '--glass-radius': '20px', '--glass-wall-vivid': '0.90',
-        '--glass-wall-speed': '48s', '--glass-grain': '0.020'
+        '--glass-blur': '28px', '--glass-sat': '205%', '--glass-bright': '1.08',
+        '--glass-alpha': '0.38', '--glass-alpha-card': '0.24', '--glass-alpha-hi': '0.86', '--glass-slab': '0.34',
+        '--glass-rim-top': '0.90', '--glass-rim-side': '0.34', '--glass-rim-bot': '0.12',
+        '--glass-sheen': '0.16', '--glass-radius': '22px', '--glass-wall-vivid': '0.96',
+        '--glass-wall-speed': '40s', '--glass-grain': '0.020'
       }
     },
     {
-      name: '夜间高对比',
+      name: 'Midnight Frosted',
       quality: 'balanced',
-      vibrance: 'vivid',
-      lens: 'md',
-      lensStrong: 'sm',
-      lensCard: 'xs',
+      vibrance: 'calm',
+      lens: 'none',
+      lensStrong: 'none',
+      lensCard: 'none',
       chroma: false,
-      follow: true,
+      follow: false,
       vars: {
-        '--glass-blur': '6px', '--glass-sat': '140%', '--glass-bright': '1.00',
-        '--glass-alpha': '0.16', '--glass-alpha-card': '0.18', '--glass-alpha-hi': '0.25',
-        '--glass-rim-top': '0.75', '--glass-rim-side': '0.30', '--glass-rim-bot': '0.18',
-        '--glass-sheen': '0.12', '--glass-radius': '18px', '--glass-wall-vivid': '0.88',
-        '--glass-wall-speed': '40s', '--glass-grain': '0.035'
+        '--glass-blur': '26px', '--glass-sat': '155%', '--glass-bright': '1.01',
+        '--glass-alpha': '0.72', '--glass-alpha-card': '0.54', '--glass-alpha-hi': '0.94', '--glass-slab': '0.74',
+        '--glass-rim-top': '0.68', '--glass-rim-side': '0.22', '--glass-rim-bot': '0.10',
+        '--glass-sheen': '0.08', '--glass-radius': '18px', '--glass-wall-vivid': '0.64',
+        '--glass-wall-speed': '56s', '--glass-grain': '0.035'
       }
     },
     {
-      name: '极速省电',
+      name: 'Battery Saver',
       quality: 'perf',
       vibrance: 'calm',
       lens: 'none',
@@ -2531,31 +2550,32 @@ const GLASS_PANEL_JS = `(() => {
       chroma: false,
       follow: false,
       vars: {
-        '--glass-blur': '4px', '--glass-sat': '110%', '--glass-bright': '1.00',
-        '--glass-alpha': '0.05', '--glass-alpha-card': '0.05', '--glass-alpha-hi': '0.10',
-        '--glass-rim-top': '0.40', '--glass-rim-side': '0.20', '--glass-rim-bot': '0.08',
+        '--glass-blur': '10px', '--glass-sat': '125%', '--glass-bright': '1.00',
+        '--glass-alpha': '0.76', '--glass-alpha-card': '0.60', '--glass-alpha-hi': '0.95', '--glass-slab': '0.80',
+        '--glass-rim-top': '0.45', '--glass-rim-side': '0.18', '--glass-rim-bot': '0.08',
         '--glass-sheen': '0.04', '--glass-radius': '16px', '--glass-wall-vivid': '0.50',
         '--glass-wall-speed': '0s', '--glass-grain': '0.010'
       }
     }
   ];
 
-  // Parameter definitions
+  // Parameter definitions (all wired live to glass.css surfaces)
   const PARAMS = [
-    { key: '--glass-blur', label: '背景模糊', min: 2, max: 32, step: 1, unit: 'px', def: 5 },
-    { key: '--glass-sat', label: '饱和增强', min: 100, max: 260, step: 5, unit: '%', def: 125 },
-    { key: '--glass-bright', label: '画面增亮', min: 0.90, max: 1.25, step: 0.01, unit: '', def: 1.02 },
-    { key: '--glass-alpha', label: '侧栏透明度', min: 0.01, max: 0.45, step: 0.01, unit: '', def: 0.06 },
-    { key: '--glass-alpha-card', label: '卡片透明度', min: 0.01, max: 0.50, step: 0.01, unit: '', def: 0.06 },
-    { key: '--glass-alpha-hi', label: '浮层透明度', min: 0.02, max: 0.60, step: 0.01, unit: '', def: 0.14 },
-    { key: '--glass-rim-top', label: '顶部亮边', min: 0, max: 1, step: 0.02, unit: '', def: 0.70 },
-    { key: '--glass-rim-side', label: '侧面描边', min: 0, max: 1, step: 0.02, unit: '', def: 0.28 },
-    { key: '--glass-rim-bot', label: '底部阴影', min: 0, max: 1, step: 0.02, unit: '', def: 0.10 },
-    { key: '--glass-sheen', label: '高光强度', min: 0, max: 0.8, step: 0.02, unit: '', def: 0.08 },
-    { key: '--glass-radius', label: '圆角半径', min: 8, max: 32, step: 1, unit: 'px', def: 18 },
-    { key: '--glass-wall-vivid', label: '极光浓度', min: 0.2, max: 1.0, step: 0.02, unit: '', def: 0.74 },
-    { key: '--glass-wall-speed', label: '极光周期', min: 0, max: 90, step: 2, unit: 's', def: 48 },
-    { key: '--glass-grain', label: '噪点颗粒', min: 0, max: 0.08, step: 0.002, unit: '', def: 0.030 }
+    { key: '--glass-blur', label: 'Backdrop Blur', min: 4, max: 40, step: 1, unit: 'px', def: 24 },
+    { key: '--glass-sat', label: 'Color Saturation', min: 100, max: 260, step: 5, unit: '%', def: 180 },
+    { key: '--glass-bright', label: 'Brightness', min: 0.90, max: 1.25, step: 0.01, unit: '', def: 1.05 },
+    { key: '--glass-slab', label: 'Canvas Opacity', min: 0.10, max: 0.92, step: 0.02, unit: '', def: 0.54 },
+    { key: '--glass-alpha', label: 'Sidebar Opacity', min: 0.10, max: 0.90, step: 0.02, unit: '', def: 0.56 },
+    { key: '--glass-alpha-card', label: 'Card Opacity', min: 0.08, max: 0.85, step: 0.02, unit: '', def: 0.36 },
+    { key: '--glass-alpha-hi', label: 'Popup Opacity', min: 0.50, max: 0.98, step: 0.02, unit: '', def: 0.90 },
+    { key: '--glass-rim-top', label: 'Top Specular Rim', min: 0, max: 1, step: 0.02, unit: '', def: 0.72 },
+    { key: '--glass-rim-side', label: 'Side Specular Rim', min: 0, max: 1, step: 0.02, unit: '', def: 0.24 },
+    { key: '--glass-rim-bot', label: 'Bottom Shadow Rim', min: 0, max: 1, step: 0.02, unit: '', def: 0.08 },
+    { key: '--glass-sheen', label: 'Specular Sheen', min: 0, max: 0.6, step: 0.02, unit: '', def: 0.10 },
+    { key: '--glass-radius', label: 'Corner Radius', min: 8, max: 32, step: 1, unit: 'px', def: 20 },
+    { key: '--glass-wall-vivid', label: 'Aurora Vividness', min: 0.2, max: 1.0, step: 0.02, unit: '', def: 0.86 },
+    { key: '--glass-wall-speed', label: 'Aurora Drift Speed', min: 0, max: 90, step: 2, unit: 's', def: 48 },
+    { key: '--glass-grain', label: 'Glass Grain', min: 0, max: 0.08, step: 0.002, unit: '', def: 0.030 }
   ];
 
   const controls = {};
@@ -2635,21 +2655,21 @@ const GLASS_PANEL_JS = `(() => {
   // State flags
   const initialLensVal = getRawVar('--glass-lens');
   let chromaOn = initialLensVal.includes('chroma');
-  let followOn = de.getAttribute('data-px-lens-follow') !== 'off';
+  let followOn = de.getAttribute('data-px-lens-follow') !== 'off' && getRawVar('--glass-lens-follow') !== 'off';
 
   // 1. Chrome Lens tier selector (--glass-lens)
   const lensRow = document.createElement('div');
   lensRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#a8b2d1;';
-  lensRow.innerHTML = '<span>Chrome 折射档</span>';
+  lensRow.innerHTML = '<span>Chrome Refraction</span>';
   const lensSel = document.createElement('select');
   lensSel.style.cssText = 'background:rgba(20,24,50,0.9);color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:6px;padding:2px 8px;font-size:11px;cursor:pointer;outline:none;';
   [
-    { v: 'sm', l: 'sm (默认)' },
-    { v: 'xs', l: 'xs (微弱)' },
-    { v: 'md', l: 'md (中等)' },
-    { v: 'lg', l: 'lg (强)' },
-    { v: 'xl', l: 'xl (极强)' },
-    { v: 'none', l: 'none (关闭)' }
+    { v: 'none', l: 'none (Smooth)' },
+    { v: 'xs', l: 'xs (Subtle)' },
+    { v: 'sm', l: 'sm (Light)' },
+    { v: 'md', l: 'md (Medium)' },
+    { v: 'lg', l: 'lg (Strong)' },
+    { v: 'xl', l: 'xl (Max)' }
   ].forEach(opt => {
     const o = document.createElement('option');
     o.value = opt.v;
@@ -2676,16 +2696,16 @@ const GLASS_PANEL_JS = `(() => {
   // 2. Floating Lens tier selector (--glass-lens-strong)
   const strongRow = document.createElement('div');
   strongRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#a8b2d1;';
-  strongRow.innerHTML = '<span>浮层折射档</span>';
+  strongRow.innerHTML = '<span>Popup Refraction</span>';
   const lensStrongSel = document.createElement('select');
   lensStrongSel.style.cssText = 'background:rgba(20,24,50,0.9);color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:6px;padding:2px 8px;font-size:11px;cursor:pointer;outline:none;';
   [
-    { v: 'xs', l: 'xs (默认)' },
-    { v: 'sm', l: 'sm (微弱)' },
-    { v: 'md', l: 'md (中等)' },
-    { v: 'lg', l: 'lg (强)' },
-    { v: 'xl', l: 'xl (极强)' },
-    { v: 'none', l: 'none (关闭)' }
+    { v: 'none', l: 'none (Smooth)' },
+    { v: 'xs', l: 'xs (Subtle)' },
+    { v: 'sm', l: 'sm (Light)' },
+    { v: 'md', l: 'md (Medium)' },
+    { v: 'lg', l: 'lg (Strong)' },
+    { v: 'xl', l: 'xl (Max)' }
   ].forEach(opt => {
     const o = document.createElement('option');
     o.value = opt.v;
@@ -2713,14 +2733,14 @@ const GLASS_PANEL_JS = `(() => {
   // 3. Card Lens tier selector (--glass-lens-card)
   const cardRow = document.createElement('div');
   cardRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#a8b2d1;';
-  cardRow.innerHTML = '<span>卡片折射档</span>';
+  cardRow.innerHTML = '<span>Card Refraction</span>';
   const lensCardSel = document.createElement('select');
   lensCardSel.style.cssText = 'background:rgba(20,24,50,0.9);color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:6px;padding:2px 8px;font-size:11px;cursor:pointer;outline:none;';
   [
-    { v: 'xs', l: 'xs (微弱 - 默认)' },
-    { v: 'sm', l: 'sm (轻度)' },
-    { v: 'md', l: 'md (中等)' },
-    { v: 'none', l: 'none (关闭)' }
+    { v: 'none', l: 'none (Smooth)' },
+    { v: 'xs', l: 'xs (Subtle)' },
+    { v: 'sm', l: 'sm (Light)' },
+    { v: 'md', l: 'md (Medium)' }
   ].forEach(opt => {
     const o = document.createElement('option');
     o.value = opt.v;
@@ -2744,14 +2764,14 @@ const GLASS_PANEL_JS = `(() => {
   cardRow.appendChild(lensCardSel);
   optSection.appendChild(cardRow);
 
-  // 4. Chroma (色散彩虹) toggle
+  // 4. Chroma toggle
   const chromaRow = document.createElement('div');
   chromaRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#a8b2d1;';
-  chromaRow.innerHTML = '<span>边缘色散 (Chroma)</span>';
+  chromaRow.innerHTML = '<span>Chromatic Dispersion</span>';
   const chromaBtn = document.createElement('button');
   chromaBtn.type = 'button';
   const updateChromaBtn = () => {
-    chromaBtn.textContent = chromaOn ? '开启' : '关闭';
+    chromaBtn.textContent = chromaOn ? 'On' : 'Off';
     chromaBtn.style.cssText = 'padding:2px 12px;border-radius:12px;font-size:11px;cursor:pointer;border:1px solid ' +
       (chromaOn ? 'rgba(255,105,180,0.6)' : 'rgba(255,255,255,0.2)') + ';background:' +
       (chromaOn ? 'rgba(255,105,180,0.25)' : 'rgba(255,255,255,0.08)') + ';color:' +
@@ -2770,15 +2790,19 @@ const GLASS_PANEL_JS = `(() => {
   // 5. Mouse Lens toggle (--glass-lens-follow)
   const followRow = document.createElement('div');
   followRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#a8b2d1;';
-  followRow.innerHTML = '<span>鼠标跟随透镜</span>';
+  followRow.innerHTML = '<span>Cursor Glass Lens</span>';
   const followBtn = document.createElement('button');
   followBtn.type = 'button';
+  const lensOpticsBox = document.createElement('div');
+  lensOpticsBox.style.cssText = 'display:' + (followOn ? 'flex' : 'none') + ';flex-direction:column;gap:6px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);';
+
   const updateFollowBtn = () => {
-    followBtn.textContent = followOn ? '开启' : '关闭';
-    followBtn.style.cssText = 'padding:2px 12px;border-radius:12px;font-size:11px;cursor:pointer;border:1px solid ' +
-      (followOn ? 'rgba(48,209,88,0.6)' : 'rgba(255,255,255,0.2)') + ';background:' +
-      (followOn ? 'rgba(48,209,88,0.25)' : 'rgba(255,255,255,0.08)') + ';color:' +
-      (followOn ? '#30d158' : '#8890a8') + ';';
+    followBtn.textContent = followOn ? 'On' : 'Off';
+    followBtn.style.cssText = 'padding:3px 12px;border-radius:9999px;font-size:11px;font-weight:500;cursor:pointer;border:1px solid ' +
+      (followOn ? 'rgba(48,209,88,0.6)' : 'rgba(255,255,255,0.22)') + ';background:' +
+      (followOn ? 'rgba(48,209,88,0.25)' : 'rgba(255,255,255,0.10)') + ';color:' +
+      (followOn ? '#30d158' : '#b8c2df') + ';';
+    lensOpticsBox.style.display = followOn ? 'flex' : 'none';
     de.setAttribute('data-px-lens-follow', followOn ? 'on' : 'off');
     setVar('--glass-lens-follow', followOn ? 'on' : 'off');
     if (window.__pxGlassLens && window.__pxGlassLens.sync) window.__pxGlassLens.sync();
@@ -2791,19 +2815,19 @@ const GLASS_PANEL_JS = `(() => {
   followRow.appendChild(followBtn);
   optSection.appendChild(followRow);
 
-  // 5.5 Mouse lens optics (real SDF engine: window.__pxLiquidGlass)
+  // 5.5 Mouse lens optics (auto-collapsed unless Cursor Glass Lens is On)
   const LENS_PARAMS = [
-    { key: '--glass-lens-size', label: '透镜直径', min: 48, max: 240, step: 4, def: 140, unit: 'px' },
-    { key: '--glass-lens-refraction', label: '折射强度', min: 0, max: 120, step: 1, def: 60, unit: '' },
-    { key: '--glass-lens-bevel', label: '倒角带宽', min: 4, max: 60, step: 1, def: 26, unit: 'px' },
-    { key: '--glass-lens-dispersion', label: '色散分离', min: 0, max: 5, step: 0.1, def: 1.8, unit: '' },
-    { key: '--glass-lens-blur', label: '透镜微模糊', min: 0, max: 3, step: 0.05, def: 0, unit: 'px' },
-    { key: '--glass-lens-dim', label: '文本区透明度', min: 0, max: 1, step: 0.02, def: 0.96, unit: '' }
+    { key: '--glass-lens-size', label: 'Lens Diameter', min: 48, max: 240, step: 4, def: 140, unit: 'px' },
+    { key: '--glass-lens-refraction', label: 'Refraction Strength', min: 0, max: 120, step: 1, def: 60, unit: '' },
+    { key: '--glass-lens-bevel', label: 'Bevel Width', min: 4, max: 60, step: 1, def: 26, unit: 'px' },
+    { key: '--glass-lens-dispersion', label: 'Chromatic Split', min: 0, max: 5, step: 0.1, def: 1.8, unit: '' },
+    { key: '--glass-lens-blur', label: 'Lens Micro-Blur', min: 0, max: 3, step: 0.05, def: 0, unit: 'px' },
+    { key: '--glass-lens-dim', label: 'Text Area Dimming', min: 0, max: 1, step: 0.02, def: 0.96, unit: '' }
   ];
   const lensTitle = document.createElement('div');
-  lensTitle.style.cssText = 'font-size:11px;color:#73eff7;letter-spacing:0.3px;padding-top:2px;';
-  lensTitle.textContent = '透镜光学（真液滴穹顶折射 · 边缘色散）';
-  optSection.appendChild(lensTitle);
+  lensTitle.style.cssText = 'font-size:11px;color:#73eff7;letter-spacing:0.3px;';
+  lensTitle.textContent = 'Cursor Lens Optics';
+  lensOpticsBox.appendChild(lensTitle);
   const syncLens = () => { if (window.__pxGlassLens && window.__pxGlassLens.sync) window.__pxGlassLens.sync(); };
   LENS_PARAMS.forEach(param => {
     const row = document.createElement('div');
@@ -2826,28 +2850,28 @@ const GLASS_PANEL_JS = `(() => {
     input.max = param.max;
     input.step = param.step;
     input.value = initialVal;
-    input.style.cssText = 'width:100%;height:4px;accent-color:#0a84ff;cursor:pointer;';
+    input.style.cssText = 'width:100%;height:16px;accent-color:#0a84ff;cursor:pointer;';
     input.oninput = () => {
-      // 透镜参数一律是无单位数字（注入器 parseFloat 读取），单位只用于显示
       setVar(param.key, input.value);
       badge.textContent = input.value + param.unit;
       syncLens();
     };
     controls[param.key] = { input, badge };
     row.appendChild(input);
-    optSection.appendChild(row);
+    lensOpticsBox.appendChild(row);
   });
+  optSection.appendChild(lensOpticsBox);
 
   // 6. Quality tier selector (ultra / balanced / perf)
   const qualRow = document.createElement('div');
   qualRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#a8b2d1;';
-  qualRow.innerHTML = '<span>画质档位</span>';
+  qualRow.innerHTML = '<span>Quality Preset</span>';
   const qualSel = document.createElement('select');
   qualSel.style.cssText = 'background:rgba(20,24,50,0.9);color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:6px;padding:2px 8px;font-size:11px;cursor:pointer;outline:none;';
   [
-    { k: 'balanced', label: '均衡 (Balanced)' },
-    { k: 'ultra', label: '极致 (Ultra)' },
-    { k: 'perf', label: '省电 (Perf)' }
+    { k: 'balanced', label: 'Balanced' },
+    { k: 'ultra', label: 'Ultra' },
+    { k: 'perf', label: 'Performance' }
   ].forEach(q => {
     const o = document.createElement('option');
     o.value = q.k;
@@ -2866,13 +2890,13 @@ const GLASS_PANEL_JS = `(() => {
   // 7. Vibrance tier selector (calm / balanced / vivid)
   const vibRow = document.createElement('div');
   vibRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#a8b2d1;';
-  vibRow.innerHTML = '<span>极光活力</span>';
+  vibRow.innerHTML = '<span>Aurora Vibrance</span>';
   const vibSel = document.createElement('select');
   vibSel.style.cssText = 'background:rgba(20,24,50,0.9);color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:6px;padding:2px 8px;font-size:11px;cursor:pointer;outline:none;';
   [
-    { k: 'balanced', label: '均衡 (Balanced)' },
-    { k: 'vivid', label: '艳丽 (Vivid)' },
-    { k: 'calm', label: '清雅 (Calm)' }
+    { k: 'balanced', label: 'Balanced' },
+    { k: 'vivid', label: 'Vivid' },
+    { k: 'calm', label: 'Calm' }
   ].forEach(v => {
     const o = document.createElement('option');
     o.value = v.k;
@@ -2960,7 +2984,7 @@ const GLASS_PANEL_JS = `(() => {
 
   const copyBtn = document.createElement('button');
   copyBtn.type = 'button';
-  copyBtn.textContent = '📋 复制 CSS';
+  copyBtn.textContent = '📋 Copy CSS';
   copyBtn.style.cssText = 'flex:1;padding:6px;border-radius:8px;border:1px solid rgba(255,255,255,0.22);background:rgba(10,132,255,0.25);color:#64d2ff;font-size:11px;cursor:pointer;font-weight:500;transition:all 120ms;';
   copyBtn.onclick = () => {
     const data = getAllConfig();
@@ -2971,20 +2995,20 @@ const GLASS_PANEL_JS = `(() => {
     css += '}\\n';
     navigator.clipboard.writeText(css).then(() => {
       const oldText = copyBtn.textContent;
-      copyBtn.textContent = '✓ 已复制!';
+      copyBtn.textContent = '✓ Copied!';
       setTimeout(() => copyBtn.textContent = oldText, 1500);
     }).catch(() => {});
   };
 
   const saveBtn = document.createElement('button');
   saveBtn.type = 'button';
-  saveBtn.textContent = '💾 固化配置';
+  saveBtn.textContent = '💾 Save Config';
   saveBtn.style.cssText = 'flex:1;padding:6px;border-radius:8px;border:1px solid rgba(255,255,255,0.22);background:rgba(48,209,88,0.22);color:#30d158;font-size:11px;cursor:pointer;font-weight:500;transition:all 120ms;';
   saveBtn.onclick = () => {
     const data = getAllConfig();
     console.log('[px-glass] ' + JSON.stringify(data));
     const oldText = saveBtn.textContent;
-    saveBtn.textContent = '✓ 已固化!';
+    saveBtn.textContent = '✓ Saved!';
     setTimeout(() => saveBtn.textContent = oldText, 1500);
   };
 
@@ -3093,7 +3117,7 @@ function attachPixelTheme(win) {
         const wc = win.webContents;
         // Read by the patched window:set-title-bar-overlay IPC handler: with no
         // native caption there is no overlay to set, and calling it throws.
-        win.__pixelNoNativeCaption = !wantsNativeCaption() && process.platform !== "darwin";
+        win.__pixelNoNativeCaption = !wantsNativeCaption() && !appHasCustomWindowControls(win) && process.platform !== "darwin";
         // insertCSS 的注入是跨导航持久的（官方为此才有 removeInsertedCSS）。
         // 在每个 dom-ready 上无条件再插一份，会让每次 Ctrl+R、每次 switch
         // 热切换（Page.reload -> dom-ready）都往同一个 webContents 叠一整份
@@ -3185,8 +3209,8 @@ function attachPixelTheme(win) {
                     })
                     .catch((e) => console.error("[pixel-theme] cursor failed:", e));
             }
-            // Draw our own caption buttons whenever the native ones are off (Windows/Linux only; macOS has native traffic lights).
-            if (!wantsNativeCaption() && process.platform !== "darwin") {
+            // Draw our own caption buttons only when both native caption and app's built-in customWindowControls are off.
+            if (!wantsNativeCaption() && !appHasCustomWindowControls(win) && process.platform !== "darwin") {
                 wc.executeJavaScript(WINDOW_CONTROLS_JS, true)
                     .then((r) => {
                         if (r !== "installed" && r !== "already-present") {
@@ -3223,7 +3247,7 @@ function attachPixelTheme(win) {
                         if (r !== "installed" && r !== "already-present") {
                             console.error("[pixel-theme] liquid glass core not installed:", r);
                         }
-                        return wc.executeJavaScript(GLASS_LENS_JS, true);
+                        return wantsGlassLens() ? wc.executeJavaScript(GLASS_LENS_JS, true) : null;
                     })
                     .then((r) => {
                         if (r && r !== "installed" && r !== "already-present") {

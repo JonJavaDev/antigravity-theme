@@ -100,14 +100,21 @@ http.get('http://127.0.0.1:$Port/json', (res) => {
   res.on('end', () => {
     try {
       const list = JSON.parse(data);
-      const page = list.find(x => x.type === 'page');
-      if (page && page.webSocketDebuggerUrl) {
-        const ws = new WebSocket(page.webSocketDebuggerUrl);
-        ws.onopen = () => {
-          ws.send(JSON.stringify({ id: 1, method: 'Page.reload' }));
-          setTimeout(() => process.exit(0), 300);
-        };
-        ws.onerror = () => process.exit(1);
+      let pages = list.filter(x => x.type === 'page' && /^https?:\/\//i.test(x.url || '') && x.webSocketDebuggerUrl);
+      if (!pages.length) {
+        const first = list.find(x => x.type === 'page' && x.webSocketDebuggerUrl);
+        if (first) pages = [first];
+      }
+      if (pages.length) {
+        let pending = pages.length;
+        for (const page of pages) {
+          const ws = new WebSocket(page.webSocketDebuggerUrl);
+          ws.onopen = () => {
+            ws.send(JSON.stringify({ id: 1, method: 'Page.reload' }));
+            setTimeout(() => { if (--pending === 0) process.exit(0); }, 300);
+          };
+          ws.onerror = () => { if (--pending === 0) process.exit(1); };
+        }
       } else { process.exit(1); }
     } catch(e) { process.exit(1); }
   });

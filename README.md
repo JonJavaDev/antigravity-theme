@@ -7,11 +7,28 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS-0078D6" alt="Platform" />
-  <img src="https://img.shields.io/badge/Compatibility-Antigravity%202.x-6C5CE7" alt="Compatibility" />
+  <img src="https://img.shields.io/badge/Compatibility-Antigravity%2044.9%2B-6C5CE7" alt="Compatibility" />
   <img src="https://img.shields.io/badge/Themes-5%20Presets-FF7675" alt="Themes" />
+  <img src="https://img.shields.io/badge/Liquid%20Glass-iOS%2026%20Edition-0A84FF" alt="Liquid Glass" />
   <img src="https://img.shields.io/badge/Switching-Zero--Restart%20(0.1s)-55EFC4" alt="Switching" />
   <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License" />
 </p>
+
+> **✦ Enhanced Fork of [AreSet01/antigravity-theme](https://github.com/AreSet01/antigravity-theme)** — Upgraded for **Antigravity 44.9+** with production-ready **iOS 26 Liquid Glass** (Dark & Light), fully translated English `✦ Liquid Glass Tuning` Control Center panel, live CSS variable bindings, and major UI/CDP bug fixes.
+
+### ✦ What's New in This Fork
+- **Antigravity 44.9+ Installer Compatibility (`install.ps1`)**: Updated `dist/utils.js` patch anchors (`attachLoadingOverlay` & `await win.loadURL(url);`) for the latest Antigravity releases.
+- **True iOS 26 Liquid Glass (Dark & Light) (`glass-theme/glass.css`)**:
+  - Translucent main workspace sheet (`--glass-slab`) letting the multi-lobe animated aurora smoothly breathe across sidebar, chat, and editor.
+  - Floating Liquid Glass composer capsule with focus-within sapphire aura (removed native 4px solid black outer ring in both Dark & Light modes).
+  - Seamless top titlebar (`--shell-canvas: transparent` + unified window-controls glass bar) — fixes opaque black boxes behind `_ ❐ X` and the side-panel toggle button.
+  - Fixed nested floating submenu overlap (`Model` -> `Usage` / effort submenus) by isolating `backdrop-filter` onto `[role="menu"]::before` so `position: fixed` submenus anchor to the viewport cleanly, with crisp `0.90` frosted readability across all menus, tooltips, and hover popovers (`Output Speed`, `Context Window`, etc.).
+  - Fixed mid-word wrapping on short user message bubbles.
+  - Smooth optical blur defaults (`--glass-lens-follow: off`, no cursor white-circle blocker or SVG displacement streak artifacts).
+- **English `✦ Liquid Glass Tuning` Panel (`patch/pixelTheme.js` + `glass-theme/glass.css`)**:
+  - Fully translated English Control Center UI with custom glossy iOS range sliders, glass preset pills (`iOS Dark`, `iOS Crystal`, `Midnight Frosted`, `Battery Saver`), collapsible `Cursor Lens Optics`, and every slider wired live to CSS variables.
+  - Auto-skips duplicate `#px-window-controls` when Antigravity's native `customWindowControls` is enabled.
+- **Reliable Zero-Restart CDP Hot Reload (`switch-theme.ps1`)**: Targets active `http(s)://` app pages instead of the `data:text/html` loading curtain so CSS hot-reloads apply immediately.
 
 ---
 
@@ -257,6 +274,7 @@ antigravity-theme/
 
 ### 📄 License & Acknowledgments
 
+- **Upstream Project**: Forked from [AreSet01/antigravity-theme](https://github.com/AreSet01/antigravity-theme).
 - **Fonts**: Fusion Pixel Font (`fusion-pixel-font`) licensed under the **SIL Open Font License 1.1**.
 - **Code & Themes**: Licensed under the **MIT License**.
 - Detailed technical insights and performance audit reports are available in `复用指南.md`.

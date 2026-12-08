@@ -79,8 +79,8 @@ if ($AlreadyPatched) {
 else {
     # --- 3. Patch dist/utils.js at four stable anchors ---
     $A1 = 'const loadingOverlay_1 = require("./loadingOverlay");'
-    $A2 = '(0, loadingOverlay_1.attachLoadingOverlay)(win, foregroundColor, backgroundColor);'
-    $A3 = 'void win.loadURL(url);'
+    $A2 = '(0, loadingOverlay_1.attachLoadingOverlay)(win, foregroundColor, backgroundColor,'
+    $A3 = 'await win.loadURL(url);'
     #  A4/A5 feed pixel colors into the BrowserWindow constructor. These two
     #  values become titleBarOverlay.color/symbolColor - the OS-drawn caption
     #  buttons - and the window's own backgroundColor. Setting them here rather
@@ -104,8 +104,8 @@ else {
     }
     Write-Step "Patching dist/utils.js..."
     $Utils = $Utils.Replace($A1, $A1 + "`nconst pixelTheme_1 = require(`"./pixelTheme`");")
-    $Utils = $Utils.Replace($A2, '(0, pixelTheme_1.attachPixelLoadingOverlay)(win, foregroundColor, backgroundColor);')
-    $Utils = $Utils.Replace($A3, "(0, pixelTheme_1.attachPixelTheme)(win);`n    " + $A3)
+    $Utils = $Utils.Replace($A2, '(0, pixelTheme_1.attachPixelLoadingOverlay)(win, foregroundColor, backgroundColor,')
+    $Utils = $Utils.Replace($A3, "(0, pixelTheme_1.attachPixelTheme)(win);`n        " + $A3)
     $Utils = $Utils.Replace($A4, "const pixelChrome_1 = (0, pixelTheme_1.chromeColors)(isLight);`n    const backgroundColor = pixelChrome_1.background;")
     $Utils = $Utils.Replace($A5, 'const foregroundColor = pixelChrome_1.foreground;')
     $Utils = $Utils.Replace($A6, 'titleBarOverlay: !(0, pixelTheme_1.wantsNativeCaption)() || isMacOS()')
