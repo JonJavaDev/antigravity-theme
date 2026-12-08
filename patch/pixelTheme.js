@@ -2423,12 +2423,13 @@ const GLASS_PANEL_JS = `(() => {
     if (raw) {
       savedCfg = JSON.parse(raw);
       if (savedCfg && typeof savedCfg === 'object') {
-        for (const [k, v] of Object.entries(savedCfg)) {
-          if (k.startsWith('--') && typeof v === 'string' && v) setVar(k, v);
-        }
+        if (savedCfg['--glass-surface-mode']) de.setAttribute('data-px-surface', savedCfg['--glass-surface-mode']);
         if (savedCfg['--glass-quality']) de.setAttribute('data-px-glass', savedCfg['--glass-quality']);
         if (savedCfg['--glass-vibrance']) de.setAttribute('data-px-vibrance', savedCfg['--glass-vibrance']);
         if (savedCfg['--glass-lens-follow']) de.setAttribute('data-px-lens-follow', savedCfg['--glass-lens-follow']);
+        for (const [k, v] of Object.entries(savedCfg)) {
+          if (k.startsWith('--') && typeof v === 'string' && v) setVar(k, v);
+        }
       }
     }
   } catch (e) {}
@@ -2436,33 +2437,33 @@ const GLASS_PANEL_JS = `(() => {
   const root = document.createElement('div');
   root.id = ID;
   root.setAttribute('aria-hidden', 'true');
-  root.style.cssText = 'position:fixed;bottom:16px;right:20px;z-index:2147483639;font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:12px;color:#f0f3fc;user-select:none;-webkit-user-select:none;pointer-events:none;';
+  root.style.cssText = 'position:fixed;bottom:16px;right:20px;z-index:2147483639;font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:12px;color:var(--studio-fg,#f0f3fc);user-select:none;-webkit-user-select:none;pointer-events:none;';
 
   // Floating trigger pill
   const pill = document.createElement('button');
   pill.type = 'button';
   pill.id = 'px-glass-panel-pill';
   pill.innerHTML = '✦ Glass';
-  pill.style.cssText = 'display:flex;align-items:center;gap:6px;padding:6px 14px;border-radius:9999px;border:1px solid rgba(255,255,255,0.32);background:rgba(14,20,46,0.78);backdrop-filter:blur(20px) saturate(190%);-webkit-backdrop-filter:blur(20px) saturate(190%);color:#fff;font-size:12px;font-weight:500;cursor:pointer;pointer-events:auto;box-shadow:0 8px 24px rgba(0,0,0,0.40),inset 0 1px 0 rgba(255,255,255,0.55);transition:transform 150ms ease,background 150ms ease;';
+  pill.style.cssText = 'display:flex;align-items:center;gap:6px;padding:6px 14px;border-radius:9999px;font-size:12px;font-weight:500;cursor:pointer;pointer-events:auto;transition:transform 150ms ease,background 150ms ease;';
   pill.onmouseenter = () => { pill.style.transform = 'scale(1.05)'; };
   pill.onmouseleave = () => { pill.style.transform = 'none'; };
 
-  // Main floating panel container (pinned header + tabs + scroll body + pinned footer)
+  // Main floating panel container (pinned header + surface mode + tabs + scroll body + pinned footer)
   const panel = document.createElement('div');
   panel.id = 'px-glass-panel-card';
-  panel.style.cssText = 'display:none;position:fixed;bottom:16px;right:20px;z-index:2147483639;width:336px;max-height:82vh;overflow:hidden;border-radius:24px;border:1px solid rgba(255,255,255,0.24);background:rgba(10,14,34,0.88);backdrop-filter:blur(32px) saturate(200%);-webkit-backdrop-filter:blur(32px) saturate(200%);box-shadow:0 32px 72px -16px rgba(2,6,20,0.72),inset 0 1px 0 rgba(255,255,255,0.45);padding:14px 14px 12px;flex-direction:column;gap:10px;pointer-events:auto;';
+  panel.style.cssText = 'display:none;position:fixed;bottom:16px;right:20px;z-index:2147483639;width:340px;max-height:min(82vh,calc(100vh - 36px));overflow:hidden;padding:13px 14px 12px;flex-direction:column;gap:9px;pointer-events:auto;';
 
   // Header
   const header = document.createElement('div');
-  header.style.cssText = 'display:flex;align-items:center;justify-content:space-between;cursor:grab;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.12);flex-shrink:0;';
-  header.innerHTML = '<span style="font-weight:600;font-size:13px;letter-spacing:0.2px;display:flex;align-items:center;gap:6px;color:#f5f7fc;">✦ Liquid Glass Studio</span>';
+  header.style.cssText = 'display:flex;align-items:center;justify-content:space-between;cursor:grab;padding-bottom:8px;border-bottom:1px solid var(--studio-sub-border,rgba(255,255,255,0.12));flex-shrink:0;';
+  header.innerHTML = '<span style="font-weight:600;font-size:13px;letter-spacing:0.2px;display:flex;align-items:center;gap:6px;color:var(--studio-fg,#f5f7fc);">✦ Liquid Glass Studio</span>';
 
   const closeBtn = document.createElement('button');
   closeBtn.type = 'button';
   closeBtn.innerHTML = '✕';
-  closeBtn.style.cssText = 'background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);color:#c2cbe0;font-size:12px;cursor:pointer;width:24px;height:24px;border-radius:9999px;display:flex;align-items:center;justify-content:center;';
-  closeBtn.onmouseenter = () => { closeBtn.style.color = '#fff'; closeBtn.style.background = 'rgba(255,255,255,0.18)'; };
-  closeBtn.onmouseleave = () => { closeBtn.style.color = '#c2cbe0'; closeBtn.style.background = 'rgba(255,255,255,0.08)'; };
+  closeBtn.style.cssText = 'background:var(--studio-btn-bg,rgba(255,255,255,0.08));border:1px solid var(--studio-sub-border,rgba(255,255,255,0.14));color:var(--studio-muted,#c2cbe0);font-size:12px;cursor:pointer;width:24px;height:24px;border-radius:9999px;display:flex;align-items:center;justify-content:center;';
+  closeBtn.onmouseenter = () => { closeBtn.style.color = 'var(--studio-fg,#fff)'; closeBtn.style.background = 'var(--studio-btn-hover,rgba(255,255,255,0.18))'; };
+  closeBtn.onmouseleave = () => { closeBtn.style.color = 'var(--studio-muted,#c2cbe0)'; closeBtn.style.background = 'var(--studio-btn-bg,rgba(255,255,255,0.08))'; };
   header.appendChild(closeBtn);
   panel.appendChild(header);
 
@@ -2504,9 +2505,73 @@ const GLASS_PANEL_JS = `(() => {
   const onWindowResize = () => { if (savedPanelLeft !== null && savedPanelTop !== null && panel.style.display !== 'none') applyPanelPos(savedPanelLeft, savedPanelTop); };
   window.addEventListener('resize', onWindowResize);
 
+  // Global Surface Mode Bar (applies cleanly to ALL panels, popups, boxes, cards, sidebar & composer)
+  const SURFACE_MODES = [
+    { id: 'glass',   label: '✦ Glass' },
+    { id: 'frosted', label: '🧊 Frosted' },
+    { id: 'solid',   label: '◼ Solid' }
+  ];
+  const SURFACE_CONTROLLED_VARS = [
+    '--glass-blur', '--glass-slab', '--glass-alpha', '--glass-alpha-card', '--glass-alpha-hi',
+    '--glass-sheen', '--glass-fill', '--glass-popup-rgb', '--glass-card-rgb'
+  ];
+  const surfaceWrap = document.createElement('div');
+  surfaceWrap.style.cssText = 'display:flex;flex-direction:column;gap:4px;flex-shrink:0;';
+  const surfaceHead = document.createElement('div');
+  surfaceHead.style.cssText = 'display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--studio-muted,#a9b5d2);';
+  surfaceHead.innerHTML = '<span style="font-weight:600;letter-spacing:0.2px;">Surface Style (All Panels & Boxes)</span><span id="px-surface-hint" style="color:var(--studio-accent,#64d2ff);">Blur + Solid Popups</span>';
+  surfaceWrap.appendChild(surfaceHead);
+
+  const surfaceBar = document.createElement('div');
+  surfaceBar.style.cssText = 'display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;padding:3px;border-radius:11px;background:var(--studio-sub-bg,rgba(255,255,255,0.05));border:1px solid var(--studio-sub-border,rgba(255,255,255,0.10));';
+  const surfaceBtns = {};
+  let currentSurface = de.getAttribute('data-px-surface') || getRawVar('--glass-surface-mode') || 'glass';
+  if (!['glass', 'frosted', 'solid'].includes(currentSurface)) currentSurface = 'glass';
+  de.setAttribute('data-px-surface', currentSurface);
+
+  const SURFACE_HINTS = {
+    glass: 'Blur + Solid Popups',
+    frosted: 'Frosted All Boxes',
+    solid: '100% Solid No Blur'
+  };
+  const styleSurfaceBtns = () => {
+    const hint = surfaceHead.querySelector('#px-surface-hint');
+    if (hint) hint.textContent = SURFACE_HINTS[currentSurface] || '';
+    for (const m of SURFACE_MODES) {
+      const b = surfaceBtns[m.id];
+      if (!b) continue;
+      const active = currentSurface === m.id;
+      b.style.cssText = 'padding:5px 6px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;transition:all 130ms ease;border:1px solid ' +
+        (active ? 'rgba(10,132,255,0.65)' : 'transparent') + ';background:' +
+        (active ? 'rgba(10,132,255,0.88)' : 'transparent') + ';color:' +
+        (active ? '#ffffff' : 'var(--studio-muted,#a9b5d2)') + ';';
+    }
+  };
+  let syncAllSlidersFromComputed = () => {};
+  const applySurfaceMode = (mode, skipSave) => {
+    currentSurface = ['glass', 'frosted', 'solid'].includes(mode) ? mode : 'glass';
+    SURFACE_CONTROLLED_VARS.forEach((k) => delVar(k));
+    de.setAttribute('data-px-surface', currentSurface);
+    setVar('--glass-surface-mode', currentSurface);
+    styleSurfaceBtns();
+    requestAnimationFrame(() => syncAllSlidersFromComputed());
+    if (!skipSave) persistLocal();
+  };
+  SURFACE_MODES.forEach((m) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = m.label;
+    b.onclick = () => applySurfaceMode(m.id, false);
+    surfaceBtns[m.id] = b;
+    surfaceBar.appendChild(b);
+  });
+  styleSurfaceBtns();
+  surfaceWrap.appendChild(surfaceBar);
+  panel.appendChild(surfaceWrap);
+
   // Segmented Control Tabs (Background Studio | Glass Optics)
   const tabBar = document.createElement('div');
-  tabBar.style.cssText = 'display:flex;gap:4px;padding:3px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.10);flex-shrink:0;';
+  tabBar.style.cssText = 'display:flex;gap:4px;padding:3px;border-radius:11px;background:var(--studio-sub-bg,rgba(255,255,255,0.05));border:1px solid var(--studio-sub-border,rgba(255,255,255,0.10));flex-shrink:0;';
   const tabBgBtn = document.createElement('button');
   tabBgBtn.type = 'button';
   tabBgBtn.textContent = '🎨 Background';
@@ -2514,11 +2579,11 @@ const GLASS_PANEL_JS = `(() => {
   tabGlassBtn.type = 'button';
   tabGlassBtn.textContent = '✦ Glass Optics';
   const styleTab = (btn, active) => {
-    btn.style.cssText = 'flex:1;padding:5px 8px;border-radius:9px;font-size:11px;font-weight:600;cursor:pointer;transition:all 140ms ease;border:1px solid ' +
-      (active ? 'rgba(255,255,255,0.26)' : 'transparent') + ';background:' +
-      (active ? 'rgba(10,132,255,0.34)' : 'transparent') + ';color:' +
-      (active ? '#ffffff' : '#9aa6c4') + ';box-shadow:' +
-      (active ? 'inset 0 1px 0 rgba(255,255,255,0.35)' : 'none') + ';';
+    btn.style.cssText = 'flex:1;padding:5px 8px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;transition:all 140ms ease;border:1px solid ' +
+      (active ? 'var(--studio-border,rgba(255,255,255,0.26))' : 'transparent') + ';background:' +
+      (active ? 'rgba(10,132,255,0.28)' : 'transparent') + ';color:' +
+      (active ? 'var(--studio-fg,#ffffff)' : 'var(--studio-muted,#9aa6c4)') + ';box-shadow:' +
+      (active ? 'inset 0 1px 0 rgba(255,255,255,0.25)' : 'none') + ';';
   };
   tabBar.appendChild(tabBgBtn);
   tabBar.appendChild(tabGlassBtn);
@@ -2526,7 +2591,7 @@ const GLASS_PANEL_JS = `(() => {
 
   // Scrollable content body
   const scrollBody = document.createElement('div');
-  scrollBody.style.cssText = 'flex:1;min-height:0;overflow-y:auto;padding-right:2px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.22) transparent;';
+  scrollBody.style.cssText = 'flex:1;min-height:0;overflow-y:auto;padding-right:2px;display:flex;flex-direction:column;gap:9px;scrollbar-width:thin;';
   panel.appendChild(scrollBody);
 
   const bgTab = document.createElement('div');
@@ -2572,13 +2637,13 @@ const GLASS_PANEL_JS = `(() => {
     const row = document.createElement('div');
     row.style.cssText = 'display:flex;flex-direction:column;gap:2px;';
     const top = document.createElement('div');
-    top.style.cssText = 'display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#b2bdd8;';
+    top.style.cssText = 'display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--studio-muted,#b2bdd8);';
     const label = document.createElement('span');
     label.textContent = param.label;
     const cur = getComputedVal(param.key, isUnitless ? '' : param.unit);
     const initialVal = cur !== null ? cur : param.def;
     const badge = document.createElement('span');
-    badge.style.cssText = 'font-family:monospace;color:#73eff7;font-size:11px;';
+    badge.style.cssText = 'font-family:monospace;color:var(--studio-accent,#73eff7);font-size:11px;';
     badge.textContent = initialVal + (param.unit || '');
     top.appendChild(label);
     top.appendChild(badge);
@@ -2619,7 +2684,7 @@ const GLASS_PANEL_JS = `(() => {
   ];
 
   const bgPresetLabel = document.createElement('div');
-  bgPresetLabel.style.cssText = 'font-size:11px;font-weight:600;color:#d6def2;letter-spacing:0.2px;';
+  bgPresetLabel.style.cssText = 'font-size:11px;font-weight:600;color:var(--studio-fg,#d6def2);letter-spacing:0.2px;';
   bgPresetLabel.textContent = 'Wallpaper Presets';
   bgTab.appendChild(bgPresetLabel);
 
@@ -2629,9 +2694,9 @@ const GLASS_PANEL_JS = `(() => {
 
   // Custom colors section (wired to presets too)
   const colorBox = document.createElement('div');
-  colorBox.style.cssText = 'display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);';
+  colorBox.style.cssText = 'display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:12px;background:var(--studio-sub-bg,rgba(255,255,255,0.04));border:1px solid var(--studio-sub-border,rgba(255,255,255,0.09));';
   const colorTitle = document.createElement('div');
-  colorTitle.style.cssText = 'font-size:11px;font-weight:600;color:#d6def2;';
+  colorTitle.style.cssText = 'font-size:11px;font-weight:600;color:var(--studio-fg,#d6def2);';
   colorTitle.textContent = 'Custom Aurora Colors';
   colorBox.appendChild(colorTitle);
 
@@ -2640,7 +2705,7 @@ const GLASS_PANEL_JS = `(() => {
   const colorPickers = {};
   const makeColorPicker = (key, label, defHex, onExtra) => {
     const wrap = document.createElement('label');
-    wrap.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:#a8b4d0;cursor:pointer;';
+    wrap.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:var(--studio-muted,#a8b4d0);cursor:pointer;';
     const inp = document.createElement('input');
     inp.type = 'color';
     inp.value = normalizeHex(getRawVar(key), defHex);
@@ -2667,14 +2732,14 @@ const GLASS_PANEL_JS = `(() => {
 
   // Custom Wallpaper Image Upload + URL
   const imgBox = document.createElement('div');
-  imgBox.style.cssText = 'display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);';
+  imgBox.style.cssText = 'display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:12px;background:var(--studio-sub-bg,rgba(255,255,255,0.04));border:1px solid var(--studio-sub-border,rgba(255,255,255,0.09));';
   const imgHead = document.createElement('div');
   imgHead.style.cssText = 'display:flex;justify-content:space-between;align-items:center;';
   const imgTitle = document.createElement('span');
-  imgTitle.style.cssText = 'font-size:11px;font-weight:600;color:#d6def2;';
+  imgTitle.style.cssText = 'font-size:11px;font-weight:600;color:var(--studio-fg,#d6def2);';
   imgTitle.textContent = 'Custom Wallpaper Image';
   const imgStatus = document.createElement('span');
-  imgStatus.style.cssText = 'font-size:10px;color:#73eff7;';
+  imgStatus.style.cssText = 'font-size:10px;color:var(--studio-accent,#73eff7);';
   imgHead.appendChild(imgTitle);
   imgHead.appendChild(imgStatus);
   imgBox.appendChild(imgHead);
@@ -2696,13 +2761,13 @@ const GLASS_PANEL_JS = `(() => {
   const uploadBtn = document.createElement('button');
   uploadBtn.type = 'button';
   uploadBtn.textContent = '🖼️ Upload Image';
-  uploadBtn.style.cssText = 'flex:1;padding:6px 8px;border-radius:10px;border:1px solid rgba(100,210,255,0.34);background:rgba(10,132,255,0.24);color:#e6f4ff;font-size:11px;font-weight:500;cursor:pointer;';
+  uploadBtn.style.cssText = 'flex:1;padding:6px 8px;border-radius:9px;border:1px solid rgba(10,132,255,0.45);background:rgba(10,132,255,0.22);color:var(--studio-fg,#e6f4ff);font-size:11px;font-weight:600;cursor:pointer;';
   uploadBtn.onclick = () => fileInput.click();
 
   const clearImgBtn = document.createElement('button');
   clearImgBtn.type = 'button';
   clearImgBtn.textContent = '✕ Clear';
-  clearImgBtn.style.cssText = 'padding:6px 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.08);color:#c2cbe0;font-size:11px;cursor:pointer;';
+  clearImgBtn.style.cssText = 'padding:6px 10px;border-radius:9px;border:1px solid var(--studio-border,rgba(255,255,255,0.18));background:var(--studio-btn-bg,rgba(255,255,255,0.08));color:var(--studio-muted,#c2cbe0);font-size:11px;cursor:pointer;';
   clearImgBtn.onclick = () => {
     setVar('--glass-wall-image', 'none');
     urlInput.value = '';
@@ -2760,7 +2825,7 @@ const GLASS_PANEL_JS = `(() => {
   const applyUrlBtn = document.createElement('button');
   applyUrlBtn.type = 'button';
   applyUrlBtn.textContent = 'Apply';
-  applyUrlBtn.style.cssText = 'padding:4px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.12);color:#fff;font-size:11px;cursor:pointer;';
+  applyUrlBtn.style.cssText = 'padding:4px 10px;border-radius:8px;border:1px solid var(--studio-border,rgba(255,255,255,0.22));background:var(--studio-btn-bg,rgba(255,255,255,0.12));color:var(--studio-fg,#fff);font-size:11px;cursor:pointer;';
   applyUrlBtn.onclick = () => {
     const raw = urlInput.value.trim();
     if (!raw) return;
@@ -2780,7 +2845,7 @@ const GLASS_PANEL_JS = `(() => {
   BG_PRESETS.forEach((bp) => {
     const sw = document.createElement('button');
     sw.type = 'button';
-    sw.style.cssText = 'display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:11px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#eaf0ff;font-size:11px;cursor:pointer;text-align:left;transition:all 120ms ease;';
+    sw.style.cssText = 'display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:10px;border:1px solid var(--studio-sub-border,rgba(255,255,255,0.16));background:var(--studio-btn-bg,rgba(255,255,255,0.06));color:var(--studio-fg,#eaf0ff);font-size:11px;cursor:pointer;text-align:left;transition:all 120ms ease;';
     const dot = document.createElement('span');
     dot.style.cssText = 'width:18px;height:18px;border-radius:6px;flex-shrink:0;border:1px solid rgba(255,255,255,0.30);background:linear-gradient(135deg,' + bp.c1 + ' 0%,' + bp.c2 + ' 55%,' + bp.b2 + ' 100%);';
     const nm = document.createElement('span');
@@ -2788,8 +2853,8 @@ const GLASS_PANEL_JS = `(() => {
     nm.style.cssText = 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
     sw.appendChild(dot);
     sw.appendChild(nm);
-    sw.onmouseenter = () => { sw.style.background = 'rgba(255,255,255,0.15)'; sw.style.borderColor = 'rgba(255,255,255,0.34)'; };
-    sw.onmouseleave = () => { sw.style.background = 'rgba(255,255,255,0.06)'; sw.style.borderColor = 'rgba(255,255,255,0.16)'; };
+    sw.onmouseenter = () => { sw.style.background = 'var(--studio-btn-hover,rgba(255,255,255,0.15))'; sw.style.borderColor = 'var(--studio-border,rgba(255,255,255,0.34))'; };
+    sw.onmouseleave = () => { sw.style.background = 'var(--studio-btn-bg,rgba(255,255,255,0.06))'; sw.style.borderColor = 'var(--studio-sub-border,rgba(255,255,255,0.16))'; };
     sw.onclick = () => {
       setVar('--glass-wall-image', 'none');
       setVar('--glass-wall-c1', bp.c1);
@@ -2826,35 +2891,35 @@ const GLASS_PANEL_JS = `(() => {
   // =========================================================================
   const GLASS_PRESETS = [
     {
-      name: 'iOS Dark', quality: 'balanced', vibrance: 'balanced',
+      name: 'iOS Liquid', surface: 'glass', quality: 'balanced', vibrance: 'balanced',
       vars: {
         '--glass-blur': '24px', '--glass-sat': '180%', '--glass-bright': '1.05',
-        '--glass-slab': '0.54', '--glass-alpha': '0.56', '--glass-alpha-card': '0.36', '--glass-alpha-hi': '0.90',
-        '--glass-rim-top': '0.72', '--glass-rim-side': '0.24', '--glass-sheen': '0.10', '--glass-radius': '20px'
+        '--glass-slab': '0.54', '--glass-alpha': '0.58', '--glass-alpha-card': '0.44', '--glass-alpha-hi': '0.97',
+        '--glass-rim-top': '0.72', '--glass-rim-side': '0.24', '--glass-sheen': '0.10', '--glass-radius': '18px'
       }
     },
     {
-      name: 'iOS Crystal', quality: 'ultra', vibrance: 'vivid',
+      name: 'iOS Crystal', surface: 'glass', quality: 'ultra', vibrance: 'vivid',
       vars: {
-        '--glass-blur': '28px', '--glass-sat': '205%', '--glass-bright': '1.08',
-        '--glass-slab': '0.32', '--glass-alpha': '0.36', '--glass-alpha-card': '0.24', '--glass-alpha-hi': '0.86',
-        '--glass-rim-top': '0.90', '--glass-rim-side': '0.34', '--glass-sheen': '0.16', '--glass-radius': '22px'
+        '--glass-blur': '28px', '--glass-sat': '200%', '--glass-bright': '1.07',
+        '--glass-slab': '0.36', '--glass-alpha': '0.40', '--glass-alpha-card': '0.32', '--glass-alpha-hi': '0.96',
+        '--glass-rim-top': '0.88', '--glass-rim-side': '0.32', '--glass-sheen': '0.14', '--glass-radius': '20px'
       }
     },
     {
-      name: 'Midnight Frosted', quality: 'balanced', vibrance: 'calm',
+      name: 'Frosted Solid', surface: 'frosted', quality: 'balanced', vibrance: 'calm',
       vars: {
-        '--glass-blur': '26px', '--glass-sat': '155%', '--glass-bright': '1.01',
-        '--glass-slab': '0.74', '--glass-alpha': '0.72', '--glass-alpha-card': '0.54', '--glass-alpha-hi': '0.94',
-        '--glass-rim-top': '0.68', '--glass-rim-side': '0.22', '--glass-sheen': '0.08', '--glass-radius': '18px'
+        '--glass-blur': '18px', '--glass-sat': '150%', '--glass-bright': '1.01',
+        '--glass-slab': '0.84', '--glass-alpha': '0.88', '--glass-alpha-card': '0.88', '--glass-alpha-hi': '0.98',
+        '--glass-rim-top': '0.52', '--glass-rim-side': '0.20', '--glass-sheen': '0.06', '--glass-radius': '16px'
       }
     },
     {
-      name: 'Battery Saver', quality: 'perf', vibrance: 'calm',
+      name: 'Solid Clean', surface: 'solid', quality: 'perf', vibrance: 'calm',
       vars: {
-        '--glass-blur': '10px', '--glass-sat': '125%', '--glass-bright': '1.00',
-        '--glass-slab': '0.80', '--glass-alpha': '0.76', '--glass-alpha-card': '0.60', '--glass-alpha-hi': '0.95',
-        '--glass-rim-top': '0.45', '--glass-rim-side': '0.18', '--glass-sheen': '0.04', '--glass-radius': '16px'
+        '--glass-blur': '0px', '--glass-sat': '115%', '--glass-bright': '1.00',
+        '--glass-slab': '0.98', '--glass-alpha': '1', '--glass-alpha-card': '1', '--glass-alpha-hi': '1',
+        '--glass-rim-top': '0.35', '--glass-rim-side': '0.16', '--glass-sheen': '0.03', '--glass-radius': '14px'
       }
     }
   ];
@@ -2864,30 +2929,41 @@ const GLASS_PANEL_JS = `(() => {
   glassTab.appendChild(presetRow);
 
   const GLASS_SLIDERS = [
-    { key: '--glass-blur', label: 'Backdrop Blur', min: 4, max: 40, step: 1, unit: 'px', def: 24 },
+    { key: '--glass-blur', label: 'Backdrop Blur', min: 0, max: 40, step: 1, unit: 'px', def: 24 },
     { key: '--glass-sat', label: 'Color Saturation', min: 100, max: 260, step: 5, unit: '%', def: 180 },
     { key: '--glass-bright', label: 'Brightness', min: 0.90, max: 1.25, step: 0.01, unit: '', def: 1.05 },
-    { key: '--glass-slab', label: 'Canvas Opacity', min: 0.10, max: 0.92, step: 0.02, unit: '', def: 0.54 },
-    { key: '--glass-alpha', label: 'Sidebar Opacity', min: 0.10, max: 0.90, step: 0.02, unit: '', def: 0.56 },
-    { key: '--glass-alpha-card', label: 'Card Opacity', min: 0.08, max: 0.85, step: 0.02, unit: '', def: 0.36 },
-    { key: '--glass-alpha-hi', label: 'Popup Opacity', min: 0.50, max: 0.98, step: 0.02, unit: '', def: 0.90 },
+    { key: '--glass-slab', label: 'Canvas Opacity', min: 0.15, max: 1.00, step: 0.02, unit: '', def: 0.54 },
+    { key: '--glass-alpha', label: 'Sidebar Opacity', min: 0.15, max: 1.00, step: 0.02, unit: '', def: 0.58 },
+    { key: '--glass-alpha-card', label: 'Card / Box Opacity', min: 0.15, max: 1.00, step: 0.02, unit: '', def: 0.44 },
+    { key: '--glass-alpha-hi', label: 'Popup / Panel Opacity', min: 0.70, max: 1.00, step: 0.01, unit: '', def: 0.97 },
     { key: '--glass-rim-top', label: 'Top Specular Rim', min: 0, max: 1, step: 0.02, unit: '', def: 0.72 },
     { key: '--glass-rim-side', label: 'Side Specular Rim', min: 0, max: 1, step: 0.02, unit: '', def: 0.24 },
     { key: '--glass-sheen', label: 'Specular Sheen', min: 0, max: 0.6, step: 0.02, unit: '', def: 0.10 },
-    { key: '--glass-radius', label: 'Corner Radius', min: 8, max: 32, step: 1, unit: 'px', def: 20 }
+    { key: '--glass-radius', label: 'Corner Radius', min: 8, max: 28, step: 1, unit: 'px', def: 18 }
   ];
   const slidersBox = document.createElement('div');
   slidersBox.style.cssText = 'display:flex;flex-direction:column;gap:7px;';
   GLASS_SLIDERS.forEach((p) => makeSlider(slidersBox, p, false));
   glassTab.appendChild(slidersBox);
 
+  syncAllSlidersFromComputed = () => {
+    [...BG_SLIDERS, ...GLASS_SLIDERS].forEach((p) => {
+      const cur = getComputedVal(p.key, p.unit);
+      const v = cur !== null ? cur : p.def;
+      if (controls[p.key]) {
+        controls[p.key].input.value = v;
+        controls[p.key].badge.textContent = v + (p.unit || '');
+      }
+    });
+  };
+
   // Advanced Optics & Quality section
   const optSection = document.createElement('div');
-  optSection.style.cssText = 'display:flex;flex-direction:column;gap:7px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.12);';
+  optSection.style.cssText = 'display:flex;flex-direction:column;gap:7px;padding-top:8px;border-top:1px solid var(--studio-sub-border,rgba(255,255,255,0.12));';
 
   const makeSelect = (label, options, initial, onChange) => {
     const row = document.createElement('div');
-    row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#b2bdd8;';
+    row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--studio-muted,#b2bdd8);';
     row.innerHTML = '<span>' + label + '</span>';
     const sel = document.createElement('select');
     options.forEach((o) => {
@@ -2945,16 +3021,16 @@ const GLASS_PANEL_JS = `(() => {
 
   // Chromatic toggle
   const chromaRow = document.createElement('div');
-  chromaRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#b2bdd8;';
+  chromaRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--studio-muted,#b2bdd8);';
   chromaRow.innerHTML = '<span>Chromatic Dispersion</span>';
   const chromaBtn = document.createElement('button');
   chromaBtn.type = 'button';
   const updateChromaBtn = (skipSave) => {
     chromaBtn.textContent = chromaOn ? 'On' : 'Off';
     chromaBtn.style.cssText = 'padding:3px 12px;border-radius:9999px;font-size:11px;font-weight:500;cursor:pointer;border:1px solid ' +
-      (chromaOn ? 'rgba(255,105,180,0.6)' : 'rgba(255,255,255,0.22)') + ';background:' +
-      (chromaOn ? 'rgba(255,105,180,0.25)' : 'rgba(255,255,255,0.10)') + ';color:' +
-      (chromaOn ? '#ff79c6' : '#b8c2df') + ';';
+      (chromaOn ? 'rgba(255,105,180,0.6)' : 'var(--studio-border,rgba(255,255,255,0.22))') + ';background:' +
+      (chromaOn ? 'rgba(255,105,180,0.25)' : 'var(--studio-btn-bg,rgba(255,255,255,0.10))') + ';color:' +
+      (chromaOn ? '#ff79c6' : 'var(--studio-muted,#b8c2df)') + ';';
     applyLensVar('--glass-lens', lensSel.value, true);
     applyLensVar('--glass-lens-strong', lensStrongSel.value, true);
     if (!skipSave) persistLocal();
@@ -2966,18 +3042,18 @@ const GLASS_PANEL_JS = `(() => {
 
   // Cursor lens toggle + collapsible optics
   const followRow = document.createElement('div');
-  followRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#b2bdd8;';
+  followRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--studio-muted,#b2bdd8);';
   followRow.innerHTML = '<span>Cursor Glass Lens</span>';
   const followBtn = document.createElement('button');
   followBtn.type = 'button';
   const lensOpticsBox = document.createElement('div');
-  lensOpticsBox.style.cssText = 'display:' + (followOn ? 'flex' : 'none') + ';flex-direction:column;gap:6px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);';
+  lensOpticsBox.style.cssText = 'display:' + (followOn ? 'flex' : 'none') + ';flex-direction:column;gap:6px;padding:8px 10px;border-radius:12px;background:var(--studio-sub-bg,rgba(255,255,255,0.04));border:1px solid var(--studio-sub-border,rgba(255,255,255,0.09));';
   const updateFollowBtn = (skipSave) => {
     followBtn.textContent = followOn ? 'On' : 'Off';
     followBtn.style.cssText = 'padding:3px 12px;border-radius:9999px;font-size:11px;font-weight:500;cursor:pointer;border:1px solid ' +
-      (followOn ? 'rgba(48,209,88,0.6)' : 'rgba(255,255,255,0.22)') + ';background:' +
-      (followOn ? 'rgba(48,209,88,0.25)' : 'rgba(255,255,255,0.10)') + ';color:' +
-      (followOn ? '#30d158' : '#b8c2df') + ';';
+      (followOn ? 'rgba(48,209,88,0.6)' : 'var(--studio-border,rgba(255,255,255,0.22))') + ';background:' +
+      (followOn ? 'rgba(48,209,88,0.25)' : 'var(--studio-btn-bg,rgba(255,255,255,0.10))') + ';color:' +
+      (followOn ? '#30d158' : 'var(--studio-muted,#b8c2df)') + ';';
     lensOpticsBox.style.display = followOn ? 'flex' : 'none';
     de.setAttribute('data-px-lens-follow', followOn ? 'on' : 'off');
     setVar('--glass-lens-follow', followOn ? 'on' : 'off');
@@ -3006,13 +3082,21 @@ const GLASS_PANEL_JS = `(() => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.textContent = p.name;
-    btn.style.cssText = 'padding:6px 8px;border-radius:10px;border:1px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.08);color:#eaf0ff;font-size:11px;font-weight:500;cursor:pointer;transition:all 120ms;text-align:center;';
-    btn.onmouseenter = () => { btn.style.background = 'rgba(255,255,255,0.18)'; };
-    btn.onmouseleave = () => { btn.style.background = 'rgba(255,255,255,0.08)'; };
+    btn.style.cssText = 'padding:6px 8px;border-radius:10px;border:1px solid var(--studio-sub-border,rgba(255,255,255,0.18));background:var(--studio-btn-bg,rgba(255,255,255,0.08));color:var(--studio-fg,#eaf0ff);font-size:11px;font-weight:500;cursor:pointer;transition:all 120ms;text-align:center;';
+    btn.onmouseenter = () => { btn.style.background = 'var(--studio-btn-hover,rgba(255,255,255,0.18))'; };
+    btn.onmouseleave = () => { btn.style.background = 'var(--studio-btn-bg,rgba(255,255,255,0.08))'; };
     btn.onclick = () => {
-      for (const [k, v] of Object.entries(p.vars)) {
-        const c = controls[k];
-        applyParam(k, parseFloat(v), c && c.param ? c.param.unit : '', true);
+      if (p.surface === 'solid' || p.surface === 'frosted') {
+        applySurfaceMode(p.surface, true);
+      } else {
+        currentSurface = 'glass';
+        de.setAttribute('data-px-surface', 'glass');
+        setVar('--glass-surface-mode', 'glass');
+        styleSurfaceBtns();
+        for (const [k, v] of Object.entries(p.vars)) {
+          const c = controls[k];
+          applyParam(k, parseFloat(v), c && c.param ? c.param.unit : '', true);
+        }
       }
       qualSel.value = p.quality;
       de.setAttribute('data-px-glass', p.quality);
@@ -3032,6 +3116,7 @@ const GLASS_PANEL_JS = `(() => {
   // CONFIG EXTRACTOR & PINNED FOOTER (Save | Copy | Reset)
   // =========================================================================
   const ALL_KEYS = [
+    '--glass-surface-mode',
     '--glass-wall-c1', '--glass-wall-c2', '--glass-wall-c3', '--glass-wall-base1', '--glass-wall-base2',
     '--glass-wall-image', '--glass-wall-blur', '--glass-wall-dim', '--glass-wall-vivid', '--glass-wall-speed', '--glass-grain',
     '--glass-blur', '--glass-sat', '--glass-bright', '--glass-slab', '--glass-alpha', '--glass-alpha-card', '--glass-alpha-hi',
@@ -3050,12 +3135,12 @@ const GLASS_PANEL_JS = `(() => {
   };
 
   const actionRow = document.createElement('div');
-  actionRow.style.cssText = 'display:flex;gap:6px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.12);flex-shrink:0;';
+  actionRow.style.cssText = 'display:flex;gap:6px;padding-top:8px;border-top:1px solid var(--studio-sub-border,rgba(255,255,255,0.12));flex-shrink:0;';
 
   const saveBtn = document.createElement('button');
   saveBtn.type = 'button';
   saveBtn.textContent = '💾 Save';
-  saveBtn.style.cssText = 'flex:1.2;padding:7px 6px;border-radius:10px;border:1px solid rgba(48,209,88,0.45);background:rgba(48,209,88,0.22);color:#5ee887;font-size:11px;cursor:pointer;font-weight:600;';
+  saveBtn.style.cssText = 'flex:1.2;padding:7px 6px;border-radius:10px;border:1px solid rgba(48,209,88,0.50);background:rgba(48,209,88,0.20);color:var(--studio-save-fg,#5ee887);font-size:11px;cursor:pointer;font-weight:600;';
   saveBtn.onclick = () => {
     const data = getAllConfig();
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
@@ -3068,7 +3153,7 @@ const GLASS_PANEL_JS = `(() => {
   const copyBtn = document.createElement('button');
   copyBtn.type = 'button';
   copyBtn.textContent = '📋 Copy';
-  copyBtn.style.cssText = 'flex:1;padding:7px 6px;border-radius:10px;border:1px solid rgba(100,210,255,0.38);background:rgba(10,132,255,0.24);color:#7ce0ff;font-size:11px;cursor:pointer;font-weight:600;';
+  copyBtn.style.cssText = 'flex:1;padding:7px 6px;border-radius:10px;border:1px solid rgba(10,132,255,0.45);background:rgba(10,132,255,0.20);color:var(--studio-accent,#7ce0ff);font-size:11px;cursor:pointer;font-weight:600;';
   copyBtn.onclick = () => {
     const data = getAllConfig();
     let css = ':root, body.theme-light, body:not(.theme-light) {\\n';
@@ -3084,20 +3169,19 @@ const GLASS_PANEL_JS = `(() => {
   const resetBtn = document.createElement('button');
   resetBtn.type = 'button';
   resetBtn.textContent = '↺ Reset';
-  resetBtn.style.cssText = 'padding:7px 10px;border-radius:10px;border:1px solid rgba(255,69,58,0.38);background:rgba(255,69,58,0.18);color:#ff847d;font-size:11px;cursor:pointer;font-weight:600;';
+  resetBtn.style.cssText = 'padding:7px 10px;border-radius:10px;border:1px solid rgba(255,69,58,0.42);background:rgba(255,69,58,0.16);color:#ff5b52;font-size:11px;cursor:pointer;font-weight:600;';
   resetBtn.onclick = () => {
     try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
     ALL_KEYS.forEach((k) => delVar(k));
+    currentSurface = 'glass';
+    de.setAttribute('data-px-surface', 'glass');
     de.setAttribute('data-px-glass', 'balanced');
     de.setAttribute('data-px-vibrance', 'balanced');
     de.setAttribute('data-px-lens-follow', 'off');
+    styleSurfaceBtns();
     console.log('[px-glass-reset]');
     // Sync UI controls back to CSS defaults
-    [...BG_SLIDERS, ...GLASS_SLIDERS].forEach((p) => {
-      const cur = getComputedVal(p.key, p.unit);
-      const v = cur !== null ? cur : p.def;
-      if (controls[p.key]) { controls[p.key].input.value = v; controls[p.key].badge.textContent = v + (p.unit || ''); }
-    });
+    requestAnimationFrame(() => syncAllSlidersFromComputed());
     colorPickers['--glass-wall-base1'].value = '#06091B';
     colorPickers['--glass-wall-c1'].value = '#0A84FF';
     colorPickers['--glass-wall-c2'].value = '#7B61FF';
@@ -3148,6 +3232,7 @@ const GLASS_PANEL_JS = `(() => {
     open: openPanel,
     close: closePanel,
     switchTab,
+    setSurface: (m) => applySurfaceMode(m, false),
     stop: () => {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('pointermove', onDragMove);
@@ -3162,15 +3247,17 @@ const GLASS_PANEL_JS = `(() => {
 })()`;
 
 /**
- * Liquid Glass quality and vibrance profile linkage.
+ * Liquid Glass quality, vibrance, and surface mode linkage.
  * Reflects --glass-quality onto html[data-px-glass="ultra|balanced|perf"],
- * and --glass-vibrance onto html[data-px-vibrance="calm|balanced|vivid"].
+ * --glass-vibrance onto html[data-px-vibrance="calm|balanced|vivid"],
+ * and --glass-surface-mode onto html[data-px-surface="glass|frosted|solid"].
  */
 const GLASS_QUALITY_JS = `(() => {
   if (window.__pxGlassQuality) return 'already-present';
 
   let currentQuality = '';
   let currentVibrance = '';
+  let currentSurface = '';
   const sync = () => {
     const de = document.documentElement;
     const b = document.body;
@@ -3184,6 +3271,11 @@ const GLASS_QUALITY_JS = `(() => {
     if (vVal && vVal !== currentVibrance) {
       currentVibrance = vVal;
       de.setAttribute('data-px-vibrance', vVal);
+    }
+    const sVal = getVal('--glass-surface-mode') || 'glass';
+    if (sVal && sVal !== currentSurface) {
+      currentSurface = sVal;
+      de.setAttribute('data-px-surface', sVal);
     }
   };
 

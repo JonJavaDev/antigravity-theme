@@ -168,6 +168,9 @@
   --glass-lens-opacity:    0.96;  /* 常态不透明度 */
   --glass-lens-dim:        0.96;  /* 悬停文本区保持晶莹放大，绝不隐形 */
   --glass-quality: balanced; /* ultra | balanced | perf */
+  --glass-surface-mode: glass; /* glass | frosted | solid */
+  --glass-popup-rgb: 14 19 40;
+  --glass-card-rgb:  16 22 46;
   --glass-mx: -999;          /* 指针相对位置（注入器动态写入） */
   --glass-my: -999;
 }
@@ -219,17 +222,19 @@
    1. 语义 Token —— 暗色（深空极光）
    ============================================================ */
 body:not(.theme-light) {
-  /* Dark Liquid Glass tokens (all wired live to Tuning Panel sliders) */
-  --glass-fill:      12 16 38;
-  --glass-alpha:      0.56;
-  --glass-alpha-hi:   0.90;
-  --glass-alpha-card: 0.36;
+  /* Dark Liquid Glass tokens (all wired live to Liquid Glass Studio) */
+  --glass-fill:      13 18 40;
+  --glass-popup-rgb: 14 19 40;
+  --glass-card-rgb:  17 23 48;
+  --glass-alpha:      0.58;
+  --glass-alpha-hi:   0.97;
+  --glass-alpha-card: 0.44;
   --glass-alpha-lo:   0.14;
   --glass-blur:      24px;
   --glass-sat:       180%;
   --glass-bright:    1.05;
-  --glass-wall-vivid: 0.86;
-  --card-border:          rgb(255 255 255 / 0.18) !important;
+  --glass-wall-vivid: 0.84;
+  --card-border:          rgb(255 255 255 / 0.16) !important;
 
   --background:           transparent !important;
   --foreground:           #F5F7FC !important;
@@ -304,16 +309,18 @@ body:not(.theme-light) {
 body.theme-light {
   --glass-tint:      255 255 255;
   --glass-fill:      255 255 255;
+  --glass-popup-rgb: 249 251 255;
+  --glass-card-rgb:  255 255 255;
   --glass-wall-c1:   #5AC8FA;
   --glass-wall-c2:   #A78BFA;
   --glass-wall-c3:   #38BDF8;
   --glass-wall-base1: #D9E8FF;
   --glass-wall-base2: #E4DCFA;
-  /* Light Liquid Glass tokens (all wired live to Tuning Panel sliders) */
-  --glass-alpha:     0.34;
-  --glass-alpha-hi:  0.92;
+  /* Light Liquid Glass tokens (all wired live to Liquid Glass Studio) */
+  --glass-alpha:     0.42;
+  --glass-alpha-hi:  0.97;
   --glass-alpha-lo:  0.14;
-  --glass-alpha-card: 0.48;
+  --glass-alpha-card: 0.62;
   --glass-raise:     0.22;
   --glass-select:    0.34;
   --glass-wall-vivid: 0.72;
@@ -655,6 +662,12 @@ body.theme-light ::-webkit-scrollbar-thumb:hover {
     var(--glass-shadow-panel) !important;
 }
 
+/* Lift title-menu-bar stacking context above workspace (z-0..z-50) so Antigravity/Workspace/View/Window dropdowns never hide behind sidebar/chat, while staying below Command Palette (4800), Settings (5000), and window controls (9000) */
+[data-testid="title-menu-bar"] {
+  position: relative !important;
+  z-index: 4500 !important;
+}
+
 [data-testid="title-menu-bar"],
 [class~="bg-sidebar"] {
   background-color: rgb(var(--glass-fill) / var(--glass-alpha)) !important;
@@ -685,35 +698,69 @@ body.theme-light [class~="bg-sidebar"] {
 
 [class~="bg-sidebar"] {
   border-right: 1px solid rgb(var(--glass-tint) / 0.10) !important;
+  border-radius: 0 !important;
+}
+
+/* Seamless left sidebar inside Settings / Dialog modals (no floating detached box) */
+[role="dialog"] [class~="bg-sidebar"],
+.settings-modal-container [class~="bg-sidebar"] {
+  background-color: rgba(255, 255, 255, 0.03) !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.11) !important;
+}
+
+body.theme-light [role="dialog"] [class~="bg-sidebar"],
+body.theme-light .settings-modal-container [class~="bg-sidebar"] {
+  background-color: rgba(15, 23, 42, 0.035) !important;
+  border-right: 1px solid rgba(15, 23, 42, 0.09) !important;
 }
 
 /* ---- 5.2 卡片级玻璃 ----
-   ⚠ 排除 button / [role=button] / a：New Conversation 这类 CTA 也挂着 bg-card，
-     套上「大底板深填充」会变成一个凹洞（2026-09-18 实测暗色下 rgba(14,18,42,.44)）。
-     它们走 6.1 的抬起面。 */
-[class~="bg-card"]:not(button):not([role="button"]):not(a):not([class*="user-input"]):not([role="menu"]):not([role="listbox"]):not([role="dialog"]):not([role="alertdialog"]):not(.agy-overlay):not(.surface-glass):not([role="tooltip"]),
-[class*="bg-card"]:not([class*="bg-card-border"]):not(button):not([role="button"]):not(a):not([class*="user-input"]):not([role="menu"]):not([role="listbox"]):not([role="dialog"]):not([role="alertdialog"]):not(.agy-overlay):not(.surface-glass):not([role="tooltip"]) {
+   Exclude buttons, links, user bubbles, overlays/menus/dialogs/tooltips so every floating box uses section 5.3 solid-grade surface */
+[class~="bg-card"]:not(button):not([role="button"]):not(a):not([class*="user-input"]):not([role="menu"]):not([role="listbox"]):not([role="dialog"]):not([role="alertdialog"]):not(.agy-overlay):not(.surface-glass):not(.surface-opaque):not([role="tooltip"]):not(.px-menu-content),
+[class*="bg-card"]:not([class*="bg-card-border"]):not(button):not([role="button"]):not(a):not([class*="user-input"]):not([role="menu"]):not([role="listbox"]):not([role="dialog"]):not([role="alertdialog"]):not(.agy-overlay):not(.surface-glass):not(.surface-opaque):not([role="tooltip"]):not(.px-menu-content) {
   backdrop-filter: var(--glass-lens-card) blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-bright)) contrast(var(--glass-contrast)) !important;
   -webkit-backdrop-filter: var(--glass-lens-card) blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-bright)) contrast(var(--glass-contrast)) !important;
-  background-color: rgb(var(--glass-fill) / var(--glass-alpha-card)) !important;
+  background-color: rgb(var(--glass-card-rgb) / var(--glass-alpha-card)) !important;
   background-image:
-    radial-gradient(circle 260px at calc(var(--glass-mx, -999) * 100%) calc(var(--glass-my, -999) * 100%), rgb(var(--glass-tint) / calc(var(--glass-sheen, 0.10) * 1.3)) 0%, transparent 100%),
-    linear-gradient(148deg, rgb(var(--glass-tint) / calc(var(--glass-sheen, 0.10) * 1.35)) 0%, rgb(var(--glass-tint) / 0.025) 36%, transparent 68%, rgb(var(--glass-tint) / 0.045) 100%) !important;
-  border-radius: var(--glass-radius, 20px) !important;
-  border: 1px solid rgb(var(--glass-tint) / calc(var(--glass-rim-side, 0.24) * 0.72)) !important;
+    radial-gradient(circle 260px at calc(var(--glass-mx, -999) * 100%) calc(var(--glass-my, -999) * 100%), rgb(var(--glass-tint) / calc(var(--glass-sheen, 0.10) * 1.1)) 0%, transparent 100%),
+    linear-gradient(148deg, rgb(var(--glass-tint) / calc(var(--glass-sheen, 0.10) * 1.15)) 0%, rgb(var(--glass-tint) / 0.02) 36%, transparent 68%, rgb(var(--glass-tint) / 0.035) 100%) !important;
+  border-radius: var(--glass-radius, 18px) !important;
+  border: 1px solid rgb(var(--glass-tint) / calc(var(--glass-rim-side, 0.24) * 0.68)) !important;
   box-shadow:
-    inset 0 1px 0.5px 0 rgb(var(--glass-tint) / calc(var(--glass-rim-top, 0.72) * 0.44)),
+    inset 0 1px 0.5px 0 rgb(var(--glass-tint) / calc(var(--glass-rim-top, 0.72) * 0.36)),
     inset 0 -1px 0 0 rgb(var(--glass-tint) / var(--glass-rim-bot, 0.08)),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
-    0 20px 36px -16px rgba(6, 10, 28, 0.42),
-    0 8px 16px -8px rgba(6, 10, 28, 0.24) !important;
+    0 16px 32px -14px rgba(6, 10, 28, 0.38),
+    0 6px 14px -6px rgba(6, 10, 28, 0.22) !important;
 }
 
-body.theme-light [class~="bg-card"]:not(button):not([role="button"]):not(a):not([class*="user-input"]):not([role="menu"]):not([role="listbox"]):not([role="dialog"]):not([role="alertdialog"]):not(.agy-overlay):not(.surface-glass):not([role="tooltip"]),
-body.theme-light [class*="bg-card"]:not([class*="bg-card-border"]):not(button):not([role="button"]):not(a):not([class*="user-input"]):not([role="menu"]):not([role="listbox"]):not([role="dialog"]):not([role="alertdialog"]):not(.agy-overlay):not(.surface-glass):not([role="tooltip"]) {
-  background-color: rgb(var(--glass-fill) / var(--glass-alpha-card)) !important;
-  border-color: rgba(255, 255, 255, 0.62) !important;
+body.theme-light [class~="bg-card"]:not(button):not([role="button"]):not(a):not([class*="user-input"]):not([role="menu"]):not([role="listbox"]):not([role="dialog"]):not([role="alertdialog"]):not(.agy-overlay):not(.surface-glass):not(.surface-opaque):not([role="tooltip"]):not(.px-menu-content),
+body.theme-light [class*="bg-card"]:not([class*="bg-card-border"]):not(button):not([role="button"]):not(a):not([class*="user-input"]):not([role="menu"]):not([role="listbox"]):not([role="dialog"]):not([role="alertdialog"]):not(.agy-overlay):not(.surface-glass):not(.surface-opaque):not([role="tooltip"]):not(.px-menu-content) {
+  background-color: rgb(var(--glass-card-rgb) / var(--glass-alpha-card)) !important;
+  border-color: rgba(15, 23, 42, 0.10) !important;
   box-shadow: var(--glass-meniscus-card) !important;
+}
+
+/* Inside Settings / Dialog modals: keep grouped inner cards flat, clean, and non-blurry */
+[role="dialog"] [class*="bg-card"]:not([role="listbox"]):not([role="menu"]),
+.settings-modal-container [class*="bg-card"]:not([role="listbox"]):not([role="menu"]) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background-color: rgba(255, 255, 255, 0.045) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+
+body.theme-light [role="dialog"] [class*="bg-card"]:not([role="listbox"]):not([role="menu"]),
+body.theme-light .settings-modal-container [class*="bg-card"]:not([role="listbox"]):not([role="menu"]) {
+  background-color: rgba(15, 23, 42, 0.035) !important;
+  border: 1px solid rgba(15, 23, 42, 0.09) !important;
 }
 
 /* Signature iOS 26 Floating Liquid Glass Composer (remove native black 4px shadow ring) */
@@ -783,23 +830,31 @@ body.theme-light .surface-composer-card:focus-within {
   border-color: rgba(255, 255, 255, 0.28) !important;
 }
 
-/* ---- 5.3 Floating Liquid Glass: menus, popovers, hover cards, dialogs ---- */
+/* ---- 5.3 Solid-Grade Floating Surfaces: ALL menus, popovers, dropdowns, hover cards, dialogs, modals, editor widgets ---- */
 .px-menu-content,
 [role="menu"]:not(:empty),
 [role="listbox"]:not(:empty),
 [data-radix-popper-content-wrapper] > *,
 .agy-overlay:not([role="menu"]),
 .surface-glass:not([role="menu"]),
+.surface-opaque:not([role="menu"]),
+[data-testid="title-menu-bar"] div[class*="z-[8000]"],
+.monaco-menu-container,
+.monaco-hover,
+.suggest-widget,
 [role="dialog"],
 [role="alertdialog"],
 .settings-modal-container {
   backdrop-filter: var(--glass-lens-strong) blur(calc(var(--glass-blur) + 4px)) saturate(calc(var(--glass-sat) + 10%)) brightness(var(--glass-bright)) !important;
   -webkit-backdrop-filter: var(--glass-lens-strong) blur(calc(var(--glass-blur) + 4px)) saturate(calc(var(--glass-sat) + 10%)) brightness(var(--glass-bright)) !important;
-  background-color: rgb(var(--glass-fill) / var(--glass-alpha-hi)) !important;
-  background-image: linear-gradient(152deg, rgb(var(--glass-tint) / calc(var(--glass-sheen, 0.10) * 1.3)) 0%, transparent 36%, rgb(var(--glass-tint) / 0.03) 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.22) !important;
-  border-radius: var(--glass-radius, 20px) !important;
-  box-shadow: var(--glass-meniscus-float) !important;
+  background-color: rgb(var(--glass-popup-rgb) / var(--glass-alpha-hi)) !important;
+  background-image: linear-gradient(155deg, rgb(var(--glass-tint) / calc(var(--glass-sheen, 0.10) * 0.9)) 0%, transparent 32%, rgb(var(--glass-tint) / 0.02) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-radius: 14px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 24px 48px -14px rgba(2, 6, 22, 0.72),
+    0 8px 20px -6px rgba(2, 6, 22, 0.45) !important;
   overflow: hidden;
 }
 
@@ -809,11 +864,20 @@ body.theme-light [role="listbox"]:not(:empty),
 body.theme-light [data-radix-popper-content-wrapper] > *,
 body.theme-light .agy-overlay:not([role="menu"]),
 body.theme-light .surface-glass:not([role="menu"]),
+body.theme-light .surface-opaque:not([role="menu"]),
+body.theme-light [data-testid="title-menu-bar"] div[class*="z-[8000]"],
+body.theme-light .monaco-menu-container,
+body.theme-light .monaco-hover,
+body.theme-light .suggest-widget,
 body.theme-light [role="dialog"],
 body.theme-light [role="alertdialog"],
 body.theme-light .settings-modal-container {
-  background-color: rgb(248 250 255 / var(--glass-alpha-hi)) !important;
-  border: 1px solid rgba(255, 255, 255, 0.65) !important;
+  background-color: rgb(var(--glass-popup-rgb) / var(--glass-alpha-hi)) !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 20px 44px -12px rgba(20, 32, 68, 0.22),
+    0 6px 16px -6px rgba(20, 32, 68, 0.12) !important;
 }
 
 body:not(.theme-light) .px-menu-content,
@@ -822,14 +886,45 @@ body:not(.theme-light) [role="listbox"]:not(:empty),
 body:not(.theme-light) [data-radix-popper-content-wrapper] > *,
 body:not(.theme-light) .agy-overlay:not([role="menu"]),
 body:not(.theme-light) .surface-glass:not([role="menu"]),
+body:not(.theme-light) .surface-opaque:not([role="menu"]),
+body:not(.theme-light) [data-testid="title-menu-bar"] div[class*="z-[8000]"],
+body:not(.theme-light) .monaco-menu-container,
+body:not(.theme-light) .monaco-hover,
+body:not(.theme-light) .suggest-widget,
 body:not(.theme-light) [role="dialog"],
 body:not(.theme-light) [role="alertdialog"],
 body:not(.theme-light) .settings-modal-container {
-  background-color: rgb(var(--glass-fill) / var(--glass-alpha-hi)) !important;
-  border: 1px solid rgba(255, 255, 255, 0.20) !important;
+  background-color: rgb(var(--glass-popup-rgb) / var(--glass-alpha-hi)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
 }
 
-/* Keep [role="menu"] free of backdrop-filter/transform so position:fixed submenus anchor to viewport */
+/* Eliminate double-boxed chrome when a listbox/menu sits inside .agy-overlay, .surface-glass, or [role="dialog"] */
+html body :is(.agy-overlay, .surface-glass, .surface-opaque, [role="dialog"], [role="alertdialog"], .settings-modal-container) :is([role="listbox"], .px-menu-content):not([role="menu"]) {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+
+html body :is(.agy-overlay, .surface-glass, .surface-opaque, [role="dialog"], [role="alertdialog"], .settings-modal-container) :is([role="listbox"], .px-menu-content):not([role="menu"])::before {
+  display: none !important;
+}
+
+/* Composer popups (@ mention, / slash commands): isolated crisp solid-grade overlay above composer & Hide snow */
+.surface-composer [role="listbox"]:not(:empty) {
+  isolation: isolate !important;
+  background-color: rgb(var(--glass-popup-rgb) / var(--glass-alpha-hi)) !important;
+  border-radius: 14px !important;
+  padding: 4px !important;
+  z-index: 2147483640 !important;
+}
+
+/* Keep [role="menu"] free of backdrop-filter/transform so position:fixed submenus anchor to viewport cleanly without overlapping */
 html body [role="menu"]:not(:empty) {
   position: relative !important;
   backdrop-filter: none !important;
@@ -837,29 +932,42 @@ html body [role="menu"]:not(:empty) {
   background-color: transparent !important;
   background-image: none !important;
   overflow: visible !important;
+  border-radius: 14px !important;
 }
 
 html body [role="menu"]:not(:empty)::before {
   z-index: -1 !important;
   backdrop-filter: var(--glass-lens-strong) blur(calc(var(--glass-blur) + 4px)) saturate(calc(var(--glass-sat) + 10%)) brightness(var(--glass-bright)) !important;
   -webkit-backdrop-filter: var(--glass-lens-strong) blur(calc(var(--glass-blur) + 4px)) saturate(calc(var(--glass-sat) + 10%)) brightness(var(--glass-bright)) !important;
-  background-color: rgb(var(--glass-fill) / var(--glass-alpha-hi)) !important;
-  background-image: linear-gradient(152deg, rgb(var(--glass-tint) / calc(var(--glass-sheen, 0.10) * 1.3)) 0%, transparent 36%, rgb(var(--glass-tint) / 0.03) 100%) !important;
+  background-color: rgb(var(--glass-popup-rgb) / var(--glass-alpha-hi)) !important;
+  background-image: linear-gradient(155deg, rgb(var(--glass-tint) / calc(var(--glass-sheen, 0.10) * 0.9)) 0%, transparent 32%, rgb(var(--glass-tint) / 0.02) 100%) !important;
 }
 
 html body.theme-light [role="menu"]:not(:empty)::before {
-  background-color: rgb(248 250 255 / var(--glass-alpha-hi)) !important;
+  background-color: rgb(var(--glass-popup-rgb) / var(--glass-alpha-hi)) !important;
 }
 
-/* 弹窗更厚、更圆、投影更深 */
+/* Proportional radius & deep elevation on large dialogs (Settings, Command Palette, Search) */
 html body [role="dialog"],
 html body [role="alertdialog"],
 html body .settings-modal-container {
-  border-radius: var(--glass-radius-lg, 26px) !important;
-  box-shadow: var(--glass-shadow-modal) !important;
+  border-radius: 18px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 32px 72px -16px rgba(2, 6, 22, 0.78),
+    0 12px 28px -8px rgba(2, 6, 22, 0.48) !important;
 }
 
-/* 斜向高光：玻璃的「反光」。用 ::before 铺一层，不影响内容布局 */
+html body.theme-light [role="dialog"],
+html body.theme-light [role="alertdialog"],
+html body.theme-light .settings-modal-container {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 28px 64px -16px rgba(20, 32, 68, 0.28),
+    0 10px 24px -8px rgba(20, 32, 68, 0.14) !important;
+}
+
+/* Subtle diagonal glass sheen pseudo-layer */
 [role="dialog"]::before,
 [role="alertdialog"]::before,
 .settings-modal-container::before,
@@ -874,10 +982,10 @@ html body .settings-modal-container {
   z-index: 0;
   background:
     radial-gradient(circle 220px at calc(var(--glass-mx, -999) * 100%) calc(var(--glass-my, -999) * 100%),
-      rgb(var(--glass-tint) / var(--glass-sheen)) 0%, transparent 100%),
+      rgb(var(--glass-tint) / calc(var(--glass-sheen) * 0.7)) 0%, transparent 100%),
     linear-gradient(135deg,
-      rgb(var(--glass-tint) / var(--glass-sheen)) 0%,
-      rgb(var(--glass-tint) / calc(var(--glass-sheen) * 0.22)) 24%,
+      rgb(var(--glass-tint) / calc(var(--glass-sheen) * 0.7)) 0%,
+      rgb(var(--glass-tint) / calc(var(--glass-sheen) * 0.16)) 24%,
       rgb(var(--glass-tint) / 0) 48%);
 }
 
@@ -995,7 +1103,7 @@ body:not(.theme-light) [class*="prose"] [class*="prose"],
   padding: 0 !important;
 }
 
-/* 清空外壳与默认边框层，靠右对齐气泡 */
+/* 清空外壳与默认边框层，保持原生宽距（不强行 width:100%，避免破坏短消息气泡宽度） */
 [class*="group/user-input-step"] [class*="bg-card-border"],
 [data-testid="user-input-step"] [class*="bg-card-border"] {
   border-radius: 0 !important;
@@ -1007,24 +1115,28 @@ body:not(.theme-light) [class*="prose"] [class*="prose"],
   -webkit-backdrop-filter: none !important;
   padding: 0 !important;
   margin: 0 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: flex-end !important;
-  width: 100% !important;
+  max-width: 100% !important;
 }
 
-/* 消息真实气泡主体：22px 流体水滴圆角，弯月面光弧，单层透亮水质 */
+/* 消息真实气泡主体：18px 流体水滴圆角，不截断短词（修复 compact -> compa/ct 断词 bug） */
 [class*="group/user-input-step"] [class*="bg-card-border"] > [class~="bg-card"],
-[data-testid="user-input-step"] [class*="bg-card-border"] > [class~="bg-card"] {
-  border-radius: 22px !important;
+[data-testid="user-input-step"] [class*="bg-card-border"] > [class~="bg-card"],
+.agy-user-bubble {
+  border-radius: 18px !important;
   backdrop-filter: blur(20px) saturate(180%) !important;
   -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
-  padding: 10px 20px !important;
-  width: max-content !important;
-  max-width: 88% !important;
+  padding: 9px 15px !important;
+  width: auto !important;
+  max-width: 100% !important;
   overflow-wrap: break-word !important;
   word-break: normal !important;
   overflow: visible !important;
+}
+
+.agy-user-bubble .whitespace-pre-wrap,
+.agy-user-bubble .inline-pill-wrap {
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
 }
 
 body.theme-light [class*="group/user-input-step"] [class*="bg-card-border"] > [class~="bg-card"],
@@ -1148,24 +1260,23 @@ body.theme-light div[class*="artifact-card"]:hover {
 }
 
 /* ---- 5.39 侧栏嵌套直角容器清理与圆角行项 -------------------------------------
-   清除内部嵌套 bg-sidebar 造成的十多处 0px 方框与重复边框、阴影。 */
-[class~="bg-sidebar"] [class~="bg-sidebar"] {
+   清除内部嵌套 bg-sidebar（Running / Unread / Idle 粘性分组头）造成的灰条背景渐变、边框与阴影。 */
+body.theme-light [class~="bg-sidebar"] [class~="bg-sidebar"],
+body:not(.theme-light) [class~="bg-sidebar"] [class~="bg-sidebar"],
+[class~="bg-sidebar"] [class~="bg-sidebar"],
+[class~="bg-sidebar"] [class*="group/section-header"] {
+  background: transparent !important;
   background-color: transparent !important;
+  background-image: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   box-shadow: none !important;
   border: none !important;
+  border-radius: 0 !important;
 }
 
-.bg-sidebar,
-div[class*="bg-sidebar"],
-div.bg-sidebar.pt-1,
-div.bg-sidebar.pt-1.pb-\[1px\],
-[class*="group/section-header"],
-[class*="section-header"],
-[class*="headerbtn"],
-.bg-sidebar .pt-1 {
-  border-radius: var(--glass-radius-row, 12px) !important;
+[class*="headerbtn"] {
+  border-radius: var(--glass-radius-row, 10px) !important;
 }
 
 /* 分隔线转为水滴光缝 */
@@ -1222,35 +1333,63 @@ th, td {
   border-color: rgb(var(--glass-tint) / 0.09) !important;
 }
 
-/* ---- 5.4 菜单项 ---- */
+/* ---- 5.4 Menu & Listbox Items (Proportional concentric 8px radius, zero header highlight bleed) ---- */
 .px-menu-item,
 [data-testid="title-menu-bar-option"],
 [role="option"] {
   position: relative;
   z-index: 1;
-  border-radius: var(--glass-radius-row) !important;
-  margin: 1px 5px !important;
-  transition: background-color 130ms ease, color 130ms ease !important;
+  border-radius: 8px !important;
+  margin: 1px 0 !important;
+  transition: background-color 120ms ease, color 120ms ease !important;
 }
 
-.px-menu-item:hover,
-.px-menu-item:focus,
-.px-menu-item[data-highlighted],
+/* Title menu bar dropdown items need light horizontal breathing room */
+[data-testid="title-menu-bar"] [data-testid="title-menu-bar-option"] {
+  margin: 1px 4px !important;
+}
+
+.px-menu-item:not(:has(> [data-testid="menu-section-header"])):hover,
+.px-menu-item:not(:has(> [data-testid="menu-section-header"])):focus,
+.px-menu-item:not(:has(> [data-testid="menu-section-header"]))[data-highlighted],
 [data-testid="title-menu-bar-option"]:hover,
 [data-testid="title-menu-bar-option"]:focus,
 [data-testid="title-menu-bar-option"][data-highlighted],
-[role="option"][aria-selected="true"] {
-  background-color: rgba(10, 132, 255, 0.88) !important;
+[role="option"]:not(:has(> [data-testid="menu-section-header"]))[aria-selected="true"] {
+  background-color: rgba(10, 132, 255, 0.90) !important;
   color: #FFFFFF !important;
   transform: none !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30) !important;
 }
 
-.px-menu-item:hover *,
-.px-menu-item:focus *,
-.px-menu-item[data-highlighted] *,
+.px-menu-item:not(:has(> [data-testid="menu-section-header"])):hover *,
+.px-menu-item:not(:has(> [data-testid="menu-section-header"])):focus *,
+.px-menu-item:not(:has(> [data-testid="menu-section-header"]))[data-highlighted] *,
 [data-testid="title-menu-bar-option"]:hover *,
-[data-testid="title-menu-bar-option"][data-highlighted] * {
+[data-testid="title-menu-bar-option"][data-highlighted] *,
+[role="option"]:not(:has(> [data-testid="menu-section-header"]))[aria-selected="true"] * {
+  color: #FFFFFF !important;
+}
+
+/* Grouped @-mention option rows that contain a section header ("Browse", "Plugins"): highlight ONLY the item row, never the section header */
+[role="option"]:has(> [data-testid="menu-section-header"]) {
+  background-color: transparent !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+}
+
+[role="option"]:has(> [data-testid="menu-section-header"]) > :not([data-testid="menu-section-header"]) {
+  border-radius: 8px !important;
+  transition: background-color 120ms ease, color 120ms ease !important;
+}
+
+[role="option"]:has(> [data-testid="menu-section-header"]):is([aria-selected="true"], [data-highlighted], :hover) > :not([data-testid="menu-section-header"]) {
+  background-color: rgba(10, 132, 255, 0.90) !important;
+  color: #FFFFFF !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30) !important;
+}
+
+[role="option"]:has(> [data-testid="menu-section-header"]):is([aria-selected="true"], [data-highlighted], :hover) > :not([data-testid="menu-section-header"]) * {
   color: #FFFFFF !important;
 }
 
@@ -1279,7 +1418,8 @@ th, td {
      · 形状按内容分派：图标圆钮 = 胶囊，其余按钮/行 = --glass-radius-row；
      · 分组标题不算控件：静止态本来就不上色，只由 6.1a 收字形。
    共同排除项：主按钮、发送键、开关、分组标题。 */
-:is(button, [role="button"]):not([class*="bg-primary"]):not([role="switch"]):not([data-testid="send-button"]):not([data-tooltip-id*="input-send-button"]):not(#px-glass-panel-root):not(#px-glass-panel-root *) {
+/* Zero-specificity :where(...) base reset so EVERY specialized button state below wins cleanly */
+:where(button, [role="button"]):where(:not([class*="bg-primary"]):not([role="switch"]):not([data-testid="send-button"]):not([data-tooltip-id*="input-send-button"]):not(#px-glass-panel-root):not(#px-glass-panel-root *)) {
   border-radius: var(--glass-radius-row) !important;
   border: 1px solid transparent !important;
   background-color: transparent !important;
@@ -1289,25 +1429,124 @@ th, td {
 }
 
 /* 图标圆钮（只有一个 svg 的方形按钮）才是真胶囊 */
-:is(button, [role="button"]):not([class*="bg-primary"]):not([role="switch"]):not(#px-glass-panel-root *):has(> svg:only-child) {
+:where(button, [role="button"]):where(:not([class*="bg-primary"]):not([role="switch"]):not(#px-glass-panel-root *):has(> svg:only-child)) {
   border-radius: var(--glass-radius-pill) !important;
 }
 
 /* 悬停：抬起面 */
-:is(button, [role="button"]):not([class*="bg-primary"]):not([role="switch"]):not([data-testid="send-button"]):not(#px-glass-panel-root *):hover:not(:disabled):not([aria-disabled="true"]) {
+:where(button, [role="button"]):where(:not([class*="bg-primary"]):not([role="switch"]):not([data-testid="send-button"]):not(#px-glass-panel-root *)):hover:not(:disabled):not([aria-disabled="true"]) {
   background-color: rgb(var(--glass-tint) / var(--glass-raise)) !important;
   border-color: rgb(var(--glass-tint) / calc(var(--glass-raise) * 0.7)) !important;
   box-shadow: inset 0 1px 0 rgb(var(--glass-tint) / calc(var(--glass-raise) * 1.6)) !important;
 }
 
-body.theme-light :is(button, [role="button"]):not([class*="bg-primary"]):not([role="switch"]):not(#px-glass-panel-root *):hover:not(:disabled) {
+body.theme-light :where(button, [role="button"]):where(:not([class*="bg-primary"]):not([role="switch"]):not(#px-glass-panel-root *)):hover:not(:disabled) {
   border-color: rgba(24, 30, 54, 0.10) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 3px rgba(40, 52, 96, 0.08) !important;
 }
 
-/* 选中 / 展开态：比 hover 再亮一档 */
-:is(button, [role="button"]):is([aria-selected="true"], [aria-current="page"], [aria-expanded="true"], [data-state="open"], [data-active="true"]):not([class*="bg-primary"]):not([role="switch"]):not(#px-glass-panel-root *) {
-  background-color: rgb(var(--glass-tint) / var(--glass-select)) !important;
+/* 选中 / 展开态 / 分段控件激活项 / 下拉触发器 / 次级操作按钮 (exclude sidebar section headers so Running/Unread/Idle stay clean) */
+html body :is(button, [role="button"]):is([aria-selected="true"], [aria-current="page"], [aria-expanded="true"], [data-state="open"], [data-state="on"], [data-state="active"], [data-active="true"], [aria-pressed="true"], [data-pressed]):not([class*="bg-primary"]):not([role="switch"]):not([id="px-glass-panel-root"] *):not([class*="group/section-header"] *) {
+  background-color: rgba(10, 132, 255, 0.28) !important;
+  border-color: rgba(100, 210, 255, 0.34) !important;
+  color: #FFFFFF !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26) !important;
+}
+
+html body.theme-light :is(button, [role="button"]):is([aria-selected="true"], [aria-current="page"], [aria-expanded="true"], [data-state="open"], [data-state="on"], [data-state="active"], [data-active="true"], [aria-pressed="true"], [data-pressed]):not([class*="bg-primary"]):not([role="switch"]):not([id="px-glass-panel-root"] *):not([class*="group/section-header"] *) {
+  background-color: rgba(0, 122, 255, 0.16) !important;
+  border-color: rgba(0, 122, 255, 0.28) !important;
+  color: #06429B !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.90) !important;
+}
+
+/* Segmented control track (Queue | Send Immediately, Enter | Ctrl+Enter, Default | Verbose, Theme) */
+html body div[class*="bg-secondary/20"][class*="rounded-lg"]:has(button[aria-pressed]) {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 10px !important;
+  padding: 2px !important;
+}
+
+html body.theme-light div[class*="bg-secondary/20"][class*="rounded-lg"]:has(button[aria-pressed]) {
+  background-color: rgba(15, 23, 42, 0.06) !important;
+  border: 1px solid rgba(15, 23, 42, 0.10) !important;
+}
+
+html body div[class*="bg-secondary/20"] button[aria-pressed="true"] {
+  background-color: rgba(10, 132, 255, 0.88) !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  color: #FFFFFF !important;
+  border-radius: 7px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30) !important;
+}
+
+html body.theme-light div[class*="bg-secondary/20"] button[aria-pressed="true"] {
+  background-color: #007AFF !important;
+  color: #FFFFFF !important;
+}
+
+/* Settings active sidebar nav item (button.bg-sidebar-secondary) */
+html body :is(button, [role="button"]).bg-sidebar-secondary:not([id="px-glass-panel-root"] *) {
+  background-color: rgba(10, 132, 255, 0.24) !important;
+  border-color: rgba(100, 210, 255, 0.30) !important;
+  color: #FFFFFF !important;
+}
+
+html body.theme-light :is(button, [role="button"]).bg-sidebar-secondary:not([id="px-glass-panel-root"] *) {
+  background-color: rgba(0, 122, 255, 0.14) !important;
+  border-color: rgba(0, 122, 255, 0.24) !important;
+  color: #06429B !important;
+}
+
+/* Select triggers & explicit secondary pill buttons (Turbo v, System default v, Change, Connect, Details) */
+html body button.agy-select-trigger:not([id="px-glass-panel-root"] *),
+html body button[role="combobox"]:not([id="px-glass-panel-root"] *),
+html body button.agy-button-sm[class~="bg-secondary"]:not([id="px-glass-panel-root"] *),
+html body button.agy-button[class~="bg-secondary"]:not([id="px-glass-panel-root"] *) {
+  background-color: rgba(255, 255, 255, 0.09) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 9px !important;
+  color: var(--foreground) !important;
+}
+
+html body button.agy-select-trigger:not([id="px-glass-panel-root"] *):hover,
+html body button[role="combobox"]:not([id="px-glass-panel-root"] *):hover,
+html body button.agy-button-sm[class~="bg-secondary"]:not([id="px-glass-panel-root"] *):hover,
+html body button.agy-button[class~="bg-secondary"]:not([id="px-glass-panel-root"] *):hover {
+  background-color: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+}
+
+html body.theme-light button.agy-select-trigger:not([id="px-glass-panel-root"] *),
+html body.theme-light button[role="combobox"]:not([id="px-glass-panel-root"] *),
+html body.theme-light button.agy-button-sm[class~="bg-secondary"]:not([id="px-glass-panel-root"] *),
+html body.theme-light button.agy-button[class~="bg-secondary"]:not([id="px-glass-panel-root"] *) {
+  background-color: rgba(15, 23, 42, 0.06) !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+}
+
+html body.theme-light button.agy-select-trigger:not([id="px-glass-panel-root"] *):hover,
+html body.theme-light button[role="combobox"]:not([id="px-glass-panel-root"] *):hover,
+html body.theme-light button.agy-button-sm[class~="bg-secondary"]:not([id="px-glass-panel-root"] *):hover,
+html body.theme-light button.agy-button[class~="bg-secondary"]:not([id="px-glass-panel-root"] *):hover {
+  background-color: rgba(15, 23, 42, 0.11) !important;
+  border-color: rgba(15, 23, 42, 0.18) !important;
+}
+
+/* Floating dismiss pill ("Hide snow x"): crisp pill surface instead of invisible text */
+html body button[data-testid="holiday-frost-dismiss-button"] {
+  background-color: rgb(var(--glass-popup-rgb) / 0.94) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-radius: 9999px !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.45) !important;
+}
+
+html body.theme-light button[data-testid="holiday-frost-dismiss-button"] {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
 }
 
 /* 注：不要用 [class*="bg-transparent"] 排除按钮 —— 实测侧栏导航按钮
@@ -1429,30 +1668,51 @@ button[role="switch"] span {
   transition: transform 180ms cubic-bezier(0.32, 0.72, 0, 1) !important;
 }
 
-/* ---- 6.4 输入 ---- */
-input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(#px-glass-panel-root *),
-textarea,
-[contenteditable="true"],
-[role="combobox"] {
-  border-radius: var(--glass-radius-sm) !important;
-  background-color: rgb(var(--glass-tint) / 0.10) !important;
-  border: 1px solid rgb(var(--glass-tint) / 0.16) !important;
+/* ---- 6.4 输入 (Zero-specificity :where(...) base so borderless embedded inputs win cleanly) ---- */
+:where(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not(#px-glass-panel-root *),
+  textarea:not(.surface-composer-card textarea),
+  [contenteditable="true"]:not(.surface-composer-card [contenteditable="true"]),
+  [role="combobox"]:not(button)
+) {
+  border-radius: 10px !important;
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
   color: var(--foreground) !important;
   transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease !important;
 }
 
-body.theme-light input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(#px-glass-panel-root *),
-body.theme-light textarea,
-body.theme-light [contenteditable="true"] {
-  background-color: rgba(255, 255, 255, 0.70) !important;
-  border: 1px solid rgba(24, 30, 54, 0.10) !important;
+body.theme-light :where(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not(#px-glass-panel-root *),
+  textarea:not(.surface-composer-card textarea),
+  [contenteditable="true"]:not(.surface-composer-card [contenteditable="true"])
+) {
+  background-color: rgba(255, 255, 255, 0.78) !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
 }
 
-input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(#px-glass-panel-root *):focus,
-textarea:focus,
-[contenteditable="true"]:focus {
+:where(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not(#px-glass-panel-root *),
+  textarea:not(.surface-composer-card textarea),
+  [contenteditable="true"]:not(.surface-composer-card [contenteditable="true"])
+):focus {
   border-color: rgba(10, 132, 255, 0.70) !important;
-  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.20) !important;
+  box-shadow: 0 0 0 2px rgba(10, 132, 255, 0.22) !important;
+  outline: none !important;
+}
+
+/* Keep borderless embedded inputs (Composer & Command Palette / Conversation Search) free of double focus boxes */
+html body .surface-composer-card [contenteditable="true"],
+html body .surface-composer-card [contenteditable="true"]:focus,
+html body .surface-composer-card textarea,
+html body .surface-composer-card textarea:focus,
+html body [role="dialog"]:not(.settings-modal-container) input,
+html body [role="dialog"]:not(.settings-modal-container) input:focus {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
   outline: none !important;
 }
 
@@ -1579,54 +1839,99 @@ body.theme-light [class~="border-b"] {
 
 [role="tooltip"],
 .react-tooltip {
-  border-radius: var(--glass-radius-sm) !important;
-  border: 1px solid rgb(var(--glass-tint) / 0.22) !important;
-  background-color: rgb(var(--glass-fill) / var(--glass-alpha-hi)) !important;
-  backdrop-filter: blur(24px) saturate(185%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(185%) !important;
-  box-shadow: var(--glass-meniscus-float) !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  background-color: rgb(var(--glass-popup-rgb) / var(--glass-alpha-hi)) !important;
+  backdrop-filter: blur(22px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 14px 32px -8px rgba(2, 6, 22, 0.65) !important;
 }
 
 body.theme-light [role="tooltip"],
 body.theme-light .react-tooltip {
-  background-color: rgba(250, 252, 255, 0.94) !important;
-  border: 1px solid rgba(255, 255, 255, 0.75) !important;
+  background-color: rgb(var(--glass-popup-rgb) / var(--glass-alpha-hi)) !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
   color: #11131C !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 12px 28px -8px rgba(20, 32, 68, 0.20) !important;
 }
 
-/* ---- 6.7 Liquid Glass Tuning Panel (#px-glass-panel-root) iOS 26 Control Center Polish ---- */
+/* ---- 6.7 Liquid Glass Studio Panel (#px-glass-panel-root) Dark & Light Mode ---- */
+#px-glass-panel-root {
+  --studio-bg: rgb(var(--glass-popup-rgb) / var(--glass-alpha-hi));
+  --studio-fg: #F2F5FC;
+  --studio-muted: #A9B5D2;
+  --studio-accent: #64D2FF;
+  --studio-border: rgba(255, 255, 255, 0.18);
+  --studio-sub-bg: rgba(255, 255, 255, 0.05);
+  --studio-sub-border: rgba(255, 255, 255, 0.11);
+  --studio-btn-bg: rgba(255, 255, 255, 0.08);
+  --studio-btn-hover: rgba(255, 255, 255, 0.16);
+  --studio-track: rgba(255, 255, 255, 0.14);
+  --studio-save-fg: #5EE887;
+}
+
+body.theme-light #px-glass-panel-root {
+  --studio-bg: rgb(var(--glass-popup-rgb) / var(--glass-alpha-hi));
+  --studio-fg: #111420;
+  --studio-muted: #4E5872;
+  --studio-accent: #007AFF;
+  --studio-border: rgba(15, 23, 42, 0.13);
+  --studio-sub-bg: rgba(15, 23, 42, 0.04);
+  --studio-sub-border: rgba(15, 23, 42, 0.09);
+  --studio-btn-bg: rgba(15, 23, 42, 0.06);
+  --studio-btn-hover: rgba(15, 23, 42, 0.12);
+  --studio-track: rgba(15, 23, 42, 0.14);
+  --studio-save-fg: #148038;
+}
+
 #px-glass-panel-pill {
   border-radius: 9999px !important;
-  border: 1px solid rgba(255, 255, 255, 0.34) !important;
-  background: rgba(14, 20, 46, 0.76) !important;
-  background-image: linear-gradient(155deg, rgba(255, 255, 255, 0.18), transparent 45%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  background: rgb(var(--glass-popup-rgb) / 0.92) !important;
+  background-image: linear-gradient(155deg, rgba(255, 255, 255, 0.14), transparent 45%) !important;
   backdrop-filter: blur(20px) saturate(190%) !important;
   -webkit-backdrop-filter: blur(20px) saturate(190%) !important;
   color: #FFFFFF !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    0 10px 26px -6px rgba(4, 8, 24, 0.52) !important;
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 10px 26px -6px rgba(4, 8, 24, 0.56) !important;
 }
 
 body.theme-light #px-glass-panel-pill {
-  background: rgba(255, 255, 255, 0.78) !important;
-  border-color: rgba(255, 255, 255, 0.92) !important;
-  color: #11131C !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+  color: #111420 !important;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 1),
-    0 8px 22px -6px rgba(31, 42, 74, 0.22) !important;
+    0 8px 22px -6px rgba(31, 42, 74, 0.20) !important;
 }
 
 #px-glass-panel-card {
-  border-radius: 24px !important;
-  border: 1px solid rgba(255, 255, 255, 0.24) !important;
-  background: rgba(10, 14, 34, 0.88) !important;
-  background-image: linear-gradient(150deg, rgba(255, 255, 255, 0.12) 0%, transparent 34%, rgba(10, 132, 255, 0.04) 100%) !important;
-  backdrop-filter: blur(32px) saturate(200%) !important;
-  -webkit-backdrop-filter: blur(32px) saturate(200%) !important;
+  border-radius: 20px !important;
+  border: 1px solid var(--studio-border) !important;
+  background: var(--studio-bg) !important;
+  background-image: linear-gradient(155deg, rgba(255, 255, 255, 0.07) 0%, transparent 32%, rgba(10, 132, 255, 0.03) 100%) !important;
+  backdrop-filter: blur(30px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(190%) !important;
+  color: var(--studio-fg) !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.45),
-    0 32px 72px -16px rgba(2, 6, 20, 0.72) !important;
+    inset 0 1px 0 rgba(255, 255, 255, 0.30),
+    0 28px 64px -14px rgba(2, 6, 20, 0.76) !important;
+}
+
+body.theme-light #px-glass-panel-card {
+  background-image: none !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 24px 56px -12px rgba(20, 32, 68, 0.26) !important;
+}
+
+body.theme-light #px-glass-panel-card * {
+  text-shadow: none !important;
 }
 
 #px-glass-panel-card input[type="range"] {
@@ -1642,8 +1947,8 @@ body.theme-light #px-glass-panel-pill {
 #px-glass-panel-card input[type="range"]::-webkit-slider-runnable-track {
   height: 5px;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: var(--studio-track);
+  border: 1px solid var(--studio-sub-border);
 }
 
 #px-glass-panel-card input[type="range"]::-webkit-slider-thumb {
@@ -1654,8 +1959,8 @@ body.theme-light #px-glass-panel-pill {
   margin-top: -5.5px;
   border-radius: 9999px;
   background: linear-gradient(180deg, #FFFFFF 0%, #D8E9FF 100%);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 2px 8px rgba(10, 132, 255, 0.55), 0 1px 3px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(10, 132, 255, 0.45);
+  box-shadow: 0 2px 8px rgba(10, 132, 255, 0.45), 0 1px 3px rgba(0, 0, 0, 0.35);
   transition: transform 120ms ease;
 }
 
@@ -1664,11 +1969,11 @@ body.theme-light #px-glass-panel-pill {
 }
 
 #px-glass-panel-card select {
-  background: rgba(255, 255, 255, 0.10) !important;
-  color: #F5F7FC !important;
-  border: 1px solid rgba(255, 255, 255, 0.20) !important;
-  border-radius: 10px !important;
-  padding: 3px 10px !important;
+  background: var(--studio-btn-bg) !important;
+  color: var(--studio-fg) !important;
+  border: 1px solid var(--studio-border) !important;
+  border-radius: 9px !important;
+  padding: 3px 9px !important;
 }
 
 #px-glass-panel-card select option {
@@ -1676,10 +1981,15 @@ body.theme-light #px-glass-panel-pill {
   color: #F5F7FC;
 }
 
+body.theme-light #px-glass-panel-card select option {
+  background: #F7F9FF;
+  color: #111420;
+}
+
 #px-glass-panel-card input[type="color"] {
   -webkit-appearance: none;
   appearance: none;
-  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  border: 1px solid var(--studio-border) !important;
   border-radius: 8px !important;
   padding: 0 !important;
   background: transparent !important;
@@ -1697,18 +2007,126 @@ body.theme-light #px-glass-panel-pill {
 }
 
 #px-glass-panel-card input[type="text"] {
-  background: rgba(255, 255, 255, 0.08) !important;
-  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  background: var(--studio-sub-bg) !important;
+  border: 1px solid var(--studio-border) !important;
   border-radius: 8px !important;
-  color: #F5F7FC !important;
+  color: var(--studio-fg) !important;
   padding: 4px 8px !important;
   font-size: 11px !important;
   outline: none !important;
 }
 
 #px-glass-panel-card input[type="text"]:focus {
-  border-color: rgba(100, 210, 255, 0.65) !important;
-  box-shadow: 0 0 0 2px rgba(10, 132, 255, 0.25) !important;
+  border-color: rgba(10, 132, 255, 0.72) !important;
+  box-shadow: 0 0 0 2px rgba(10, 132, 255, 0.22) !important;
+}
+
+/* ============================================================
+   6.8 Global Surface Modes (data-px-surface: glass | frosted | solid)
+   Applies consistently across ALL panels, popups, cards, sidebar,
+   composer, dialogs, code blocks, tooltips, and Studio panel.
+   ============================================================ */
+html[data-px-surface="frosted"] body:not(.theme-light) {
+  --glass-slab: 0.84;
+  --glass-alpha: 0.88;
+  --glass-alpha-card: 0.88;
+  --glass-alpha-hi: 0.98;
+  --glass-blur: 18px;
+}
+
+html[data-px-surface="frosted"] body.theme-light {
+  --glass-slab: 0.78;
+  --glass-alpha: 0.86;
+  --glass-alpha-card: 0.90;
+  --glass-alpha-hi: 0.98;
+  --glass-blur: 18px;
+}
+
+html[data-px-surface="solid"] body:not(.theme-light) {
+  --glass-fill: 14 19 38;
+  --glass-popup-rgb: 15 20 40;
+  --glass-card-rgb: 20 27 52;
+  --glass-slab: 0.98;
+  --glass-alpha: 1;
+  --glass-alpha-card: 1;
+  --glass-alpha-hi: 1;
+  --glass-blur: 0px;
+  --glass-sheen: 0.03;
+}
+
+html[data-px-surface="solid"] body.theme-light {
+  --glass-fill: 245 247 252;
+  --glass-popup-rgb: 255 255 255;
+  --glass-card-rgb: 255 255 255;
+  --glass-slab: 0.98;
+  --glass-alpha: 1;
+  --glass-alpha-card: 1;
+  --glass-alpha-hi: 1;
+  --glass-blur: 0px;
+  --glass-sheen: 0.02;
+}
+
+html[data-px-surface="solid"] :is(
+  [data-testid="title-menu-bar"],
+  [data-testid="legacy-window-controls-reserve"],
+  [class~="bg-sidebar"],
+  [class~="bg-sidebar-secondary"],
+  [class*="bg-card"],
+  .surface-composer-card,
+  .px-menu-content,
+  [role="menu"],
+  [role="menu"]::before,
+  [role="listbox"],
+  [data-radix-popper-content-wrapper] > *,
+  .agy-overlay,
+  .surface-glass,
+  .surface-opaque,
+  [role="dialog"],
+  [role="alertdialog"],
+  .settings-modal-container,
+  [role="tooltip"],
+  .react-tooltip,
+  .md-code-surface,
+  pre,
+  .agy-user-bubble,
+  #px-glass-panel-pill,
+  #px-glass-panel-card,
+  div[class*="z-0"][class*="flex-1"][class*="min-h-0"][class*="h-full"]
+) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-px-surface="solid"] body:not(.theme-light) .surface-composer-card {
+  background-color: #141B34 !important;
+  background-image: none !important;
+}
+
+html[data-px-surface="solid"] body.theme-light .surface-composer-card {
+  background-color: #FFFFFF !important;
+  background-image: none !important;
+}
+
+html[data-px-surface="solid"] body:not(.theme-light) .agy-user-bubble {
+  background-color: #1A326B !important;
+  background-image: none !important;
+}
+
+html[data-px-surface="solid"] body.theme-light .agy-user-bubble {
+  background-color: #EBF2FF !important;
+  background-image: none !important;
+}
+
+html[data-px-surface="solid"] body:not(.theme-light) .md-code-surface,
+html[data-px-surface="solid"] body:not(.theme-light) pre:not(:has(.md-code-surface)) {
+  background-color: #0D1226 !important;
+  background-image: none !important;
+}
+
+html[data-px-surface="solid"] body.theme-light .md-code-surface,
+html[data-px-surface="solid"] body.theme-light pre:not(:has(.md-code-surface)) {
+  background-color: #F2F5FC !important;
+  background-image: none !important;
 }
 
 /* 列表行悬停 */

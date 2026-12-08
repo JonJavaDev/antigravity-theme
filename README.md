@@ -14,21 +14,20 @@
   <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License" />
 </p>
 
-> **✦ Enhanced Fork of [AreSet01/antigravity-theme](https://github.com/AreSet01/antigravity-theme)** — Upgraded for **Antigravity 44.9+** with production-ready **iOS 26 Liquid Glass** (Dark & Light), fully translated English `✦ Liquid Glass Tuning` Control Center panel, live CSS variable bindings, and major UI/CDP bug fixes.
+> **✦ Enhanced Fork of [AreSet01/antigravity-theme](https://github.com/AreSet01/antigravity-theme)** — Upgraded for **Antigravity 44.9+** with production-ready **iOS 26 Liquid Glass** (Dark & Light), global **Surface Styles** (`Glass` / `Frosted` / `Solid`), English `✦ Liquid Glass Studio` Control Center, and comprehensive UI/overlay/CDP fixes.
 
 ### ✦ What's New in This Fork
 - **Antigravity 44.9+ Installer Compatibility (`install.ps1`)**: Updated `dist/utils.js` patch anchors (`attachLoadingOverlay` & `await win.loadURL(url);`) for the latest Antigravity releases.
-- **True iOS 26 Liquid Glass (Dark & Light) (`glass-theme/glass.css`)**:
-  - Translucent main workspace sheet (`--glass-slab`) letting the multi-lobe animated aurora smoothly breathe across sidebar, chat, and editor.
-  - Floating Liquid Glass composer capsule with focus-within sapphire aura (removed native 4px solid black outer ring in both Dark & Light modes).
-  - Seamless top titlebar (`--shell-canvas: transparent` + unified window-controls glass bar) — fixes opaque black boxes behind `_ ❐ X` and the side-panel toggle button.
-  - Fixed nested floating submenu overlap (`Model` -> `Usage` / effort submenus) by isolating `backdrop-filter` onto `[role="menu"]::before` so `position: fixed` submenus anchor to the viewport cleanly, with crisp `0.90` frosted readability across all menus, tooltips, and hover popovers (`Output Speed`, `Context Window`, etc.).
-  - Fixed mid-word wrapping on short user message bubbles.
-  - Smooth optical blur defaults (`--glass-lens-follow: off`, no cursor white-circle blocker or SVG displacement streak artifacts).
+- **True iOS 26 Liquid Glass + Solid Surface System (Dark & Light) (`glass-theme/glass.css`)**:
+  - **Global Surface Modes (`✦ Glass` | `🧊 Frosted` | `◼ Solid`)**: Switch every surface across the entire app (sidebar, canvas, cards, composer, code blocks, menus, modals, Settings, Command Palette, tooltips, Studio panel) between translucent Liquid Glass, Frosted Solid, and 100% Solid Clean with zero blur/bleed-through.
+  - **Solid-Grade Floating Overlays (`0.97` frosted / `1.0` solid)**: Uniform high-readability backgrounds with proportional concentric radii (`14px` menus / `18px` modals / `10px` tooltips) across ALL menus, dropdowns, Settings, Command Palette, Search, `@` mentions, `/` slash commands, hover popovers, and tooltips — eliminating ghost text bleed-through and double-boxed containers.
+  - **Stacking & Submenu Fixes**: Lifted `[data-testid="title-menu-bar"]` stacking context so `Antigravity` / `Workspace` / `View` / `Window` dropdowns always render cleanly above the workspace; isolated `backdrop-filter` onto `[role="menu"]::before` so nested `position: fixed` submenus (`Model -> Usage`, `Split ->`, `Group By ->`) sit side-by-side with zero overlap.
+  - **Zero-Specificity Control Restoration**: Refactored button/input base resets with `:where(...)` so segmented controls (`Queue | Send Immediately`, `Enter | Ctrl+Enter`), select triggers, Settings active navigation, secondary buttons, `Hide snow`, and borderless embedded inputs (Composer & Search) render cleanly with zero double focus rings.
+  - **Clean Chrome & Typography**: Seamless top titlebar (`--shell-canvas: transparent`), unified single-card code blocks (`.md-code-surface`), clean sidebar section headers (`Running` / `Unread` / `Idle`), and fixed mid-word wrapping on short user message bubbles.
 - **English `✦ Liquid Glass Studio` Panel (`patch/pixelTheme.js` + `glass-theme/glass.css`)**:
-  - **🎨 Background Studio Tab**: 7 curated wallpaper presets (`iOS Sapphire`, `macOS Tahoe`, `VisionOS Dark`, `Sunset Glow`, `Emerald Mist`, `Rose Twilight`, `Pure Solid`), 3 live aurora color pickers, custom wallpaper image upload (with auto-downscale) & URL support, plus `Wallpaper Blur`, `Wallpaper Dimming`, `Aurora Vividness`, `Drift Speed`, and `Glass Grain` sliders.
-  - **✦ Glass Optics Tab**: Apple Control Center UI with custom glossy range sliders, glass presets (`iOS Dark`, `iOS Crystal`, `Midnight Frosted`, `Battery Saver`), collapsible `Cursor Lens Optics`, and every slider wired live to CSS variables.
-  - **Dual Persistence + Reset**: Auto-saves to `localStorage` and writes `glass-user.css` on Save (Electron 35+ compatible), with one-click `↺ Reset` to restore clean defaults.
+  - Full **Dark & Light Mode** adaptive Control Center UI with pinned header, quick **Surface Style** switcher (`✦ Glass` | `🧊 Frosted` | `◼ Solid`), 2 segmented tabs, and pinned `💾 Save | 📋 Copy | ↺ Reset` footer.
+  - **🎨 Background Tab**: 7 curated wallpaper presets (`iOS Sapphire`, `macOS Tahoe`, `VisionOS Dark`, `Sunset Glow`, `Emerald Mist`, `Rose Twilight`, `Pure Solid`), 3 live aurora color pickers, custom wallpaper image upload (auto-downscale) & URL support, plus `Wallpaper Blur`, `Wallpaper Dimming`, `Aurora Vividness`, `Drift Speed`, and `Glass Grain` sliders.
+  - **✦ Glass Optics Tab**: Presets (`iOS Liquid`, `iOS Crystal`, `Frosted Solid`, `Solid Clean`), live opacity/blur/radius/specular sliders (`0..40px` blur, `0.70..1.00` popup opacity), collapsible `Cursor Lens Optics`, and Electron 35+ compatible `localStorage` + `glass-user.css` persistence.
   - Auto-skips duplicate `#px-window-controls` when Antigravity's native `customWindowControls` is enabled.
 - **Reliable Zero-Restart CDP Hot Reload (`switch-theme.ps1`)**: Targets active `http(s)://` app pages instead of the `data:text/html` loading curtain so CSS hot-reloads apply immediately.
 
