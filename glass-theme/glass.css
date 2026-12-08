@@ -253,6 +253,15 @@ body:not(.theme-light) {
   --card-border:          rgb(var(--glass-tint) / 0.16) !important;
   --border:               rgb(var(--glass-tint) / 0.14) !important;
 
+  /* Override Antigravity's built-in opaque Onyx/Shell tokens so no stock #111114/#1F1F24/#15151A/#0D0D11 boxes leak anywhere */
+  --shell:                transparent !important;
+  --shell-canvas:         transparent !important;
+  --onyx-frame:           transparent !important;
+  --onyx-well:            rgba(255, 255, 255, 0.06) !important;
+  --onyx-raised:          rgb(var(--glass-card-rgb) / var(--glass-alpha-card)) !important;
+  --onyx-selected:        rgba(10, 132, 255, 0.20) !important;
+  --onyx-key:             rgba(10, 132, 255, 0.88) !important;
+
   --vscode-foreground:                    #F5F7FC !important;
   --vscode-editor-background:             rgba(10, 13, 30, 0.34) !important;
   --vscode-editor-foreground:             #F5F7FC !important;
@@ -358,6 +367,15 @@ body.theme-light {
   --card-border:          rgba(255, 255, 255, 0.12) !important;
   --border:               rgba(255, 255, 255, 0.12) !important;
 
+  /* Override Antigravity's built-in opaque Onyx/Shell tokens in Light Mode */
+  --shell:                transparent !important;
+  --shell-canvas:         transparent !important;
+  --onyx-frame:           transparent !important;
+  --onyx-well:            rgba(15, 23, 42, 0.06) !important;
+  --onyx-raised:          rgb(var(--glass-card-rgb) / var(--glass-alpha-card)) !important;
+  --onyx-selected:        rgba(0, 122, 255, 0.14) !important;
+  --onyx-key:             #007AFF !important;
+
   --vscode-foreground:                    #11131C !important;
   --vscode-editor-background:             rgba(255, 255, 255, 0.50) !important;
   --vscode-editor-foreground:             #11131C !important;
@@ -450,9 +468,13 @@ html:has(body.theme-light) {
   background-color: #DDE8FA !important;
 }
 
+body[data-agy-theme] .agy-shell,
+body[data-agy-theme] .agy-inset-shell,
 .agy-shell,
 .agy-inset-shell {
+  --shell: transparent !important;
   --shell-canvas: transparent !important;
+  background-color: transparent !important;
 }
 
 [class*="bg-[var(--shell-canvas)]"]:not([data-testid="legacy-window-controls-reserve"]) {
@@ -763,7 +785,10 @@ body.theme-light .settings-modal-container [class*="bg-card"]:not([role="listbox
   border: 1px solid rgba(15, 23, 42, 0.09) !important;
 }
 
-/* Signature iOS 26 Floating Liquid Glass Composer (remove native black 4px shadow ring) */
+/* Signature iOS 26 Floating Liquid Glass Composer (remove native black 4px shadow ring on all composer variants) */
+body[data-agy-theme] .surface-composer,
+body[data-agy-theme] .agy-floating-composer-pill.surface-composer,
+body[data-agy-theme] .agy-floating-composer-expanded .surface-composer,
 .surface-composer,
 div.surface-composer[class*="bg-card-border"] {
   background: transparent !important;
@@ -838,6 +863,8 @@ body.theme-light .surface-composer-card:focus-within {
 .agy-overlay:not([role="menu"]),
 .surface-glass:not([role="menu"]),
 .surface-opaque:not([role="menu"]),
+.agy-fastpick,
+.quick-input-widget,
 [data-testid="title-menu-bar"] div[class*="z-[8000]"],
 .monaco-menu-container,
 .monaco-hover,
@@ -1567,24 +1594,111 @@ html body.theme-light button[data-testid="holiday-frost-dismiss-button"] {
   opacity: 0.66;
 }
 
-/* ---- 6.1b 侧栏行：统一节奏（<a> 与 <button> 同款）------------------------- */
+/* ---- 6.1b Sidebar Rows, Hover Actions Mask & Active Raised States ---- */
 [data-testid="conversation-row-sidebar"],
+.agy-sidebar-row,
+[data-testid="conversation-row-history"],
 [class*="group/headerbtn"] {
-  border-radius: var(--glass-radius-row) !important;
-  transition: background-color 130ms ease !important;
+  border-radius: 10px !important;
+  transition: background-color 130ms ease, border-color 130ms ease !important;
 }
 
 [data-testid="conversation-row-sidebar"]:hover,
+.agy-sidebar-row:hover,
+[data-testid="conversation-row-history"]:hover,
 [class*="group/headerbtn"]:hover {
-  background-color: rgb(var(--glass-tint) / var(--glass-raise)) !important;
+  background-color: rgba(255, 255, 255, 0.10) !important;
 }
 
-/* 当前会话：抬起 + 主色左边条，扫一眼就知道在哪 */
+body.theme-light [data-testid="conversation-row-sidebar"]:hover,
+body.theme-light .agy-sidebar-row:hover,
+body.theme-light [data-testid="conversation-row-history"]:hover,
+body.theme-light [class*="group/headerbtn"]:hover {
+  background-color: rgba(15, 23, 42, 0.06) !important;
+}
+
+/* Active conversation & raised sidebar item (clean iOS/macOS uniform glass pill — no curved left-bar crescent) */
+body[data-agy-theme] .agy-sidebar-row[data-selected="true"],
+body[data-agy-theme] .agy-sidebar-raised,
 [data-testid="conversation-row-sidebar"][data-active="true"],
 [data-testid="conversation-row-sidebar"][aria-current],
 [data-testid="conversation-row-sidebar"][aria-selected="true"] {
-  background-color: rgb(var(--glass-tint) / var(--glass-select)) !important;
-  box-shadow: inset 2px 0 0 var(--primary) !important;
+  background-color: rgba(10, 132, 255, 0.22) !important;
+  border: 1px solid rgba(100, 210, 255, 0.28) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 4px 12px -4px rgba(4, 12, 36, 0.35) !important;
+}
+
+body.theme-light[data-agy-theme] .agy-sidebar-row[data-selected="true"],
+body.theme-light[data-agy-theme] .agy-sidebar-raised,
+body.theme-light [data-testid="conversation-row-sidebar"][data-active="true"],
+body.theme-light [data-testid="conversation-row-sidebar"][aria-current],
+body.theme-light [data-testid="conversation-row-sidebar"][aria-selected="true"] {
+  background-color: rgba(0, 122, 255, 0.14) !important;
+  border: 1px solid rgba(0, 122, 255, 0.24) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 2px 8px -3px rgba(0, 122, 255, 0.18) !important;
+}
+
+/* Eliminate opaque black #111114 / #1F1F24 backdrop rectangles behind sidebar hover actions ([archive] [3-dots]) and Ctrl+N shortcut badges */
+html body[data-agy-theme] :is(.agy-sidebar-row, [data-testid="conversation-row-history"]) .agy-row-actions,
+html body[data-agy-theme] .agy-sidebar-row .agy-row-shortcut-badge,
+html body .agy-row-actions,
+html body .agy-row-shortcut-badge {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+html body[data-agy-theme] :is(.agy-sidebar-row, [data-testid="conversation-row-history"]) .agy-row-actions::before,
+html body[data-agy-theme] .agy-sidebar-row .agy-row-shortcut-badge::before,
+html body .agy-row-actions::before,
+html body .agy-row-shortcut-badge::before {
+  display: none !important;
+  content: none !important;
+  background: none !important;
+}
+
+/* Smoothly alpha-fade conversation title right before hover actions / shortcut keycaps (zero opaque patch on any wallpaper, Dark or Light) */
+.agy-sidebar-row:is(:hover, :focus-within, :has(:focus-visible)) > div.pointer-events-none:first-of-type,
+[data-testid="conversation-row-history"]:is(:hover, :focus-within, :has(:focus-visible)) > div.pointer-events-none:first-of-type {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 62px), transparent calc(100% - 34px)) !important;
+  mask-image: linear-gradient(to right, #000 calc(100% - 62px), transparent calc(100% - 34px)) !important;
+}
+
+[data-sidebar-modifier-held="true"] .agy-sidebar-row > div.pointer-events-none:first-of-type {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 58px), transparent calc(100% - 30px)) !important;
+  mask-image: linear-gradient(to right, #000 calc(100% - 58px), transparent calc(100% - 30px)) !important;
+}
+
+/* Clean pill styling for sidebar status overflow badges (replaces opaque --shell box) */
+body[data-agy-theme] .agy-status-overflow {
+  background: rgb(var(--glass-popup-rgb) / 0.88) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: none !important;
+}
+
+/* Toggle-group track (Settings segmented controls, Plugins Marketplace/Installed) */
+html body[data-agy-theme] [data-slot="toggle-group"] {
+  background-color: var(--onyx-well) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+
+html body.theme-light[data-agy-theme] [data-slot="toggle-group"] {
+  border-color: rgba(15, 23, 42, 0.10) !important;
+}
+
+html body[data-agy-theme] [data-slot="toggle-group"] > button:is([data-pressed], [aria-pressed="true"]) {
+  background-color: var(--onyx-key) !important;
+  color: #FFFFFF !important;
+  border-radius: 7px !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30) !important;
 }
 
 /* 按下：只缩不位移（位移会顶出祖先滚动容器的溢出，见 2026-09-13 事故） */
