@@ -130,11 +130,18 @@
   --glass-radius-lg:   26px;  /* 弹窗、主抽屉大面板 */
   --glass-radius-pill: 9999px;/* 只给真胶囊：主按钮、开关、chip、图标圆钮 */
 
-  /* ---- 壁纸 ---- */
-  --glass-wall-speed: 48s;    /* 0s = 完全静止 */
-  --glass-wall-vivid: 0.88;   /* 极光饱和度（0~1）。调低整体变素净 */
-  --glass-wall-image: none;   /* 可填 url("data:image/...") 换成自定义壁纸 */
-  --glass-grain:      0.030;
+  /* ---- Wallpaper & Background Studio ---- */
+  --glass-wall-c1:    #0A84FF;  /* Primary aurora lobe (Sapphire) */
+  --glass-wall-c2:    #7B61FF;  /* Secondary aurora lobe (Iris) */
+  --glass-wall-c3:    #00D4FF;  /* Accent aurora lobe (Cyan) */
+  --glass-wall-base1: #06091B;  /* Base gradient start */
+  --glass-wall-base2: #0F173A;  /* Base gradient end */
+  --glass-wall-speed: 48s;      /* 0s = static */
+  --glass-wall-vivid: 0.82;     /* Aurora intensity (0~1) */
+  --glass-wall-image: none;     /* Custom wallpaper url("...") or none */
+  --glass-wall-blur:  0px;      /* Wallpaper blur (0~32px) */
+  --glass-wall-dim:   0;        /* Wallpaper dimming (0~0.85) */
+  --glass-grain:      0.026;
 
   /* ---- 字体 ---- */
   --glass-font-ui:   system-ui, -apple-system, 'Segoe UI Variable Display', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei UI', sans-serif;
@@ -283,10 +290,10 @@ body:not(.theme-light) {
   --vscode-editorWarning-foreground:      var(--g-orange) !important;
   --vscode-editorError-foreground:        var(--g-red) !important;
   --vscode-editorGroup-dropBackground:    rgba(10, 132, 255, 0.20) !important;
-  --vscode-diffEditor-insertedLineBackground: rgba(48, 209, 88, 0.18) !important;
-  --vscode-diffEditor-removedLineBackground:  rgba(255, 69, 58, 0.18) !important;
-  --vscode-diffEditor-insertedTextBackground: rgba(48, 209, 88, 0.30) !important;
-  --vscode-diffEditor-removedTextBackground:  rgba(255, 69, 58, 0.30) !important;
+  --vscode-diffEditor-insertedLineBackground: rgba(48, 209, 88, 0.13) !important;
+  --vscode-diffEditor-removedLineBackground:  rgba(255, 69, 58, 0.13) !important;
+  --vscode-diffEditor-insertedTextBackground: rgba(48, 209, 88, 0.24) !important;
+  --vscode-diffEditor-removedTextBackground:  rgba(255, 69, 58, 0.24) !important;
   --codeium-active-selection-color:       var(--g-blue) !important;
   --px-flash: brightness(1.35);
 }
@@ -297,6 +304,11 @@ body:not(.theme-light) {
 body.theme-light {
   --glass-tint:      255 255 255;
   --glass-fill:      255 255 255;
+  --glass-wall-c1:   #5AC8FA;
+  --glass-wall-c2:   #A78BFA;
+  --glass-wall-c3:   #38BDF8;
+  --glass-wall-base1: #D9E8FF;
+  --glass-wall-base2: #E4DCFA;
   /* Light Liquid Glass tokens (all wired live to Tuning Panel sliders) */
   --glass-alpha:     0.34;
   --glass-alpha-hi:  0.92;
@@ -455,20 +467,20 @@ body.theme-light {
 body::before {
   content: "";
   position: fixed;
-  inset: -16%;            /* oversize for GPU-composited drift without exposed edges */
+  inset: -16%;            /* oversize for GPU-composited drift & wallpaper blur without edge bleed */
   z-index: -2;
   pointer-events: none;
   background-image:
     var(--glass-wall-image),
-    radial-gradient(42% 44% at 14% 18%, rgb(255 55 95 / calc(var(--glass-wall-vivid) * 0.72)) 0%, rgb(255 55 95 / 0) 62%),
-    radial-gradient(44% 46% at 84% 14%, rgb(10 132 255 / var(--glass-wall-vivid)) 0%, rgb(10 132 255 / 0) 62%),
-    radial-gradient(46% 48% at 74% 84%, rgb(191 90 242 / calc(var(--glass-wall-vivid) * 0.90)) 0%, rgb(191 90 242 / 0) 64%),
-    radial-gradient(42% 44% at 16% 86%, rgb(48 209 88 / calc(var(--glass-wall-vivid) * 0.66)) 0%, rgb(48 209 88 / 0) 62%),
-    radial-gradient(36% 36% at 50% 44%, rgb(90 200 250 / calc(var(--glass-wall-vivid) * 0.42)) 0%, rgb(90 200 250 / 0) 64%),
-    linear-gradient(142deg, #090C24 0%, #070B1E 48%, #150B2E 100%);
-  background-size: cover, auto, auto, auto, auto, auto, auto;
+    radial-gradient(46% 50% at 84% 14%, color-mix(in srgb, var(--glass-wall-c1) calc(var(--glass-wall-vivid) * 78%), transparent) 0%, transparent 66%),
+    radial-gradient(50% 52% at 74% 84%, color-mix(in srgb, var(--glass-wall-c2) calc(var(--glass-wall-vivid) * 72%), transparent) 0%, transparent 68%),
+    radial-gradient(46% 48% at 14% 24%, color-mix(in srgb, var(--glass-wall-c3) calc(var(--glass-wall-vivid) * 52%), transparent) 0%, transparent 66%),
+    radial-gradient(42% 44% at 18% 84%, color-mix(in srgb, var(--glass-wall-c2) calc(var(--glass-wall-vivid) * 44%), transparent) 0%, transparent 66%),
+    linear-gradient(142deg, var(--glass-wall-base1) 0%, color-mix(in srgb, var(--glass-wall-base1) 52%, var(--glass-wall-base2)) 52%, var(--glass-wall-base2) 100%);
+  background-size: cover, auto, auto, auto, auto, auto;
   background-position: center;
   background-repeat: no-repeat;
+  filter: blur(var(--glass-wall-blur, 0px)) brightness(calc(1 - var(--glass-wall-dim, 0)));
   animation: glass-wall-drift var(--glass-wall-speed) ease-in-out infinite alternate;
   transform: translateZ(0);
   will-change: transform;
@@ -477,12 +489,11 @@ body::before {
 body.theme-light::before {
   background-image:
     var(--glass-wall-image),
-    radial-gradient(40% 44% at 8% 10%, rgb(140 190 255 / var(--glass-wall-vivid)) 0%, rgb(140 190 255 / 0) 58%),
-    radial-gradient(38% 42% at 94% 6%, rgb(30 125 255 / var(--glass-wall-vivid)) 0%, rgb(30 125 255 / 0) 56%),
-    radial-gradient(46% 50% at 92% 96%, rgb(140 80 255 / calc(var(--glass-wall-vivid) * 0.98)) 0%, rgb(140 80 255 / 0) 60%),
-    radial-gradient(42% 46% at 4% 98%, rgb(10 200 165 / calc(var(--glass-wall-vivid) * 0.95)) 0%, rgb(10 200 165 / 0) 58%),
-    radial-gradient(30% 30% at 50% 52%, rgb(255 206 110 / calc(var(--glass-wall-vivid) * 0.66)) 0%, rgb(255 206 110 / 0) 60%),
-    linear-gradient(140deg, #B9CFF5 0%, #CDBDF2 52%, #B4E3DA 100%);
+    radial-gradient(46% 50% at 86% 12%, color-mix(in srgb, var(--glass-wall-c1) calc(var(--glass-wall-vivid) * 84%), transparent) 0%, transparent 62%),
+    radial-gradient(50% 52% at 78% 88%, color-mix(in srgb, var(--glass-wall-c2) calc(var(--glass-wall-vivid) * 80%), transparent) 0%, transparent 64%),
+    radial-gradient(44% 48% at 12% 18%, color-mix(in srgb, var(--glass-wall-c3) calc(var(--glass-wall-vivid) * 70%), transparent) 0%, transparent 62%),
+    radial-gradient(34% 34% at 50% 52%, rgb(255 214 140 / calc(var(--glass-wall-vivid) * 0.42)) 0%, transparent 62%),
+    linear-gradient(142deg, var(--glass-wall-base1) 0%, color-mix(in srgb, var(--glass-wall-base1) 50%, var(--glass-wall-base2)) 52%, var(--glass-wall-base2) 100%);
 }
 
 /* 极慢漂移：只动 transform（在合成层内插值，不触发重排/重绘） */
@@ -1451,32 +1462,47 @@ textarea:focus,
    密集正文被位移透镜一拉就是满屏重影（2026-09-17 实拍踩到，找了半天才发现是选择器
    认错了组件）。 */
 
-/* ---- 6.5 代码：液态黑曜石晶体 ---- */
-.code-block,
-[class*="code-block"] {
+/* ---- 6.5 Code Blocks: Single Unified Liquid Obsidian Card (fixes triple-nested boxes) ---- */
+pre:not(:has(.md-code-surface)),
+.md-code-surface {
+  background-color: rgba(8, 12, 28, 0.66) !important;
+  background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.06) 0%, transparent 32%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
   border-radius: var(--glass-radius-sm, 14px) !important;
   overflow: hidden !important;
+  backdrop-filter: blur(14px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(150%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 10px 26px -10px rgba(4, 8, 24, 0.42) !important;
 }
 
-pre {
-  background-color: rgba(6, 10, 26, 0.45) !important;
-  border: 1px solid rgb(var(--glass-tint) / 0.14) !important;
-  border-radius: var(--glass-radius-sm, 14px) !important;
-  overflow: hidden !important;
-  backdrop-filter: blur(8px) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(8px) saturate(140%) !important;
-  box-shadow:
-    inset 0 1.5px 1px 0 rgb(var(--glass-tint) / 0.35),
-    inset 0 0 18px rgb(var(--glass-tint) / 0.06),
-    0 4px 16px rgba(0, 0, 0, 0.15) !important;
+pre:has(.md-code-surface) {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 0 !important;
 }
 
-body.theme-light pre {
-  background-color: rgba(246, 248, 254, 0.48) !important;
-  border: 1px solid rgba(24, 30, 54, 0.10) !important;
+.md-code-surface .code-block,
+.md-code-surface [class*="code-block"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+body.theme-light pre:not(:has(.md-code-surface)),
+body.theme-light .md-code-surface {
+  background-color: rgba(248, 250, 255, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.78) !important;
   box-shadow:
-    inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.85),
-    0 4px 14px rgba(40, 52, 96, 0.08) !important;
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 8px 22px -10px rgba(31, 42, 74, 0.14) !important;
 }
 
 :not(pre) > code {
@@ -1650,6 +1676,41 @@ body.theme-light #px-glass-panel-pill {
   color: #F5F7FC;
 }
 
+#px-glass-panel-card input[type="color"] {
+  -webkit-appearance: none;
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  border-radius: 8px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+#px-glass-panel-card input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+#px-glass-panel-card input[type="color"]::-webkit-color-swatch {
+  border: none;
+  border-radius: 7px;
+}
+
+#px-glass-panel-card input[type="text"] {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-radius: 8px !important;
+  color: #F5F7FC !important;
+  padding: 4px 8px !important;
+  font-size: 11px !important;
+  outline: none !important;
+}
+
+#px-glass-panel-card input[type="text"]:focus {
+  border-color: rgba(100, 210, 255, 0.65) !important;
+  box-shadow: 0 0 0 2px rgba(10, 132, 255, 0.25) !important;
+}
+
 /* 列表行悬停 */
 [class*="hover:bg-sidebar"]:hover,
 [class*="hover:bg-secondary"]:hover,
@@ -1768,13 +1829,7 @@ body:not(.theme-light) {
   --px-cursor-radius: 9999px;
 }
 
-/* ---- Code Block Obsidian Glass Polish ---- */
-body:not(.theme-light) .code-block,
-body:not(.theme-light) [class*="code-block"] {
-  background-color: rgba(8, 12, 28, 0.72) !important;
-  border: 1px solid rgba(255, 255, 255, 0.11) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 8px 24px -8px rgba(0, 0, 0, 0.38) !important;
-}
+/* (Code blocks styled unified above via .md-code-surface) */
 
 /* ============================================================
    9. 动效与可访问性

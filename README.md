@@ -25,8 +25,10 @@
   - Fixed nested floating submenu overlap (`Model` -> `Usage` / effort submenus) by isolating `backdrop-filter` onto `[role="menu"]::before` so `position: fixed` submenus anchor to the viewport cleanly, with crisp `0.90` frosted readability across all menus, tooltips, and hover popovers (`Output Speed`, `Context Window`, etc.).
   - Fixed mid-word wrapping on short user message bubbles.
   - Smooth optical blur defaults (`--glass-lens-follow: off`, no cursor white-circle blocker or SVG displacement streak artifacts).
-- **English `✦ Liquid Glass Tuning` Panel (`patch/pixelTheme.js` + `glass-theme/glass.css`)**:
-  - Fully translated English Control Center UI with custom glossy iOS range sliders, glass preset pills (`iOS Dark`, `iOS Crystal`, `Midnight Frosted`, `Battery Saver`), collapsible `Cursor Lens Optics`, and every slider wired live to CSS variables.
+- **English `✦ Liquid Glass Studio` Panel (`patch/pixelTheme.js` + `glass-theme/glass.css`)**:
+  - **🎨 Background Studio Tab**: 7 curated wallpaper presets (`iOS Sapphire`, `macOS Tahoe`, `VisionOS Dark`, `Sunset Glow`, `Emerald Mist`, `Rose Twilight`, `Pure Solid`), 3 live aurora color pickers, custom wallpaper image upload (with auto-downscale) & URL support, plus `Wallpaper Blur`, `Wallpaper Dimming`, `Aurora Vividness`, `Drift Speed`, and `Glass Grain` sliders.
+  - **✦ Glass Optics Tab**: Apple Control Center UI with custom glossy range sliders, glass presets (`iOS Dark`, `iOS Crystal`, `Midnight Frosted`, `Battery Saver`), collapsible `Cursor Lens Optics`, and every slider wired live to CSS variables.
+  - **Dual Persistence + Reset**: Auto-saves to `localStorage` and writes `glass-user.css` on Save (Electron 35+ compatible), with one-click `↺ Reset` to restore clean defaults.
   - Auto-skips duplicate `#px-window-controls` when Antigravity's native `customWindowControls` is enabled.
 - **Reliable Zero-Restart CDP Hot Reload (`switch-theme.ps1`)**: Targets active `http(s)://` app pages instead of the `data:text/html` loading curtain so CSS hot-reloads apply immediately.
 
